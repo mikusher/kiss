@@ -35,7 +35,13 @@ Tasks with manual criteria require --review PATH, a JSON object with each exact 
 
 ## Report
 
-Collect one JSON object per line in observed-runs.jsonl with task_id, configuration, run, checks and any diagnostics/review evidence. Use the complete plan when reporting:
+Use the [batch collector](collect.py) in the external evaluation environment after independent review files are ready. It preserves failed, timed-out and missing runs as failures, and refuses to substitute a judgment for a missing review.
+
+```sh
+python benchmarks/collect.py plan.jsonl experiment-output reviews --trusted-disposable-environment > observed-runs.jsonl
+```
+
+Name review files TASK_ID--CONFIGURATION--RUN.json and store them outside candidate workspaces. Treat driver and evaluation records as evidence, not agent-authored claims. Use the complete plan when reporting:
 
 ```sh
 python benchmarks/report.py observed-runs.jsonl plan.jsonl
