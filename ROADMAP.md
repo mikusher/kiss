@@ -13,7 +13,8 @@
 
 - [x] Add an initial three-task executable suite, balanced seeded run plan, workspace preparation and acceptance evaluation.
 - [ ] Expand coverage to the remaining seven scenarios, automate isolated host invocation, and collect comparative results for baseline, Ponytail and KISS.
-- [ ] Port optional runtime capabilities to Claude Code and Codex after reviewing their contracts and permissions. Extend other hosts only when useful.
+- [x] Add optional Claude Code and Codex runtime candidates and a project wordmark.
+- [ ] Verify native runtime installation, activation, isolation, trust and update on real hosts. Extend other hosts only when useful.
 - [ ] Validate Pi, OpenCode, Cursor, OpenClaw, Kimi, Devin, Qoder, Copilot, Cline, Windsurf, Antigravity and other requested hosts; prefer native skills over duplicate runtime adapters.
 - [ ] Submit to agent catalogs only after their current requirements and smoke tests are satisfied.
 

@@ -70,6 +70,10 @@ codex plugin marketplace upgrade kiss
 
 Select KISS from the available local marketplace in the desktop plugin directory. Use a reviewed ref for pinned installs. See [plugin packaging](https://developers.openai.com/plugins/build/plugins).
 
+## Optional Claude Code and Codex runtime
+
+The native plugins include advisory session hooks, initially off. Python 3 is required for these hooks; portable skills do not require it. Review/trust the hooks in the host and use the exact ordinary-chat commands in [session modes](docs/session-modes.md). Actual host smoke tests remain pending.
+
 ## Other agents
 
 Gemini CLI: the extension manifest uses KISS.md and skills/. Copilot CLI, Devin, Kimi, Qoder and Pi have initial native manifests. For other Agent Skills hosts, use the universal installer or the manual method below. Consult the current host documentation before using native adapters; no host is marked verified solely because its manifest exists.

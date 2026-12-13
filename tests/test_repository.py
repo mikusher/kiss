@@ -41,7 +41,7 @@ class RepositoryTests(unittest.TestCase):
             self.assertTrue(scenario["checks"])
 
     def test_no_inherited_runtime_or_publishing(self):
-        for name in ("hooks", "pi-extension", ".github/workflows/publish.yml"):
+        for name in ("pi-extension", ".github/workflows/publish.yml"):
             self.assertFalse((ROOT / name).exists(), name)
 
     def test_versions_and_manifests(self):
@@ -54,7 +54,18 @@ class RepositoryTests(unittest.TestCase):
             with self.subTest(path=path):
                 data = json.loads((ROOT / path).read_text(encoding="utf-8"))
                 self.assertEqual(data["version"], version)
-                self.assertNotIn("hooks", data)
+                if path in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+                    name = "claude" if path.startswith(".claude") else "codex"
+                    self.assertEqual(data["hooks"], f"./hooks/{name}.json")
+                    hooks = json.loads((ROOT / "hooks" / f"{name}.json").read_text(encoding="utf-8"))["hooks"]
+                    self.assertEqual(set(hooks), {"SessionStart", "UserPromptSubmit", "SessionEnd"})
+                    for groups in hooks.values():
+                        self.assertEqual(len(groups), 1)
+                        self.assertEqual(len(groups[0]["hooks"]), 1)
+                        self.assertEqual(groups[0]["hooks"][0]["type"], "command")
+                    self.assertTrue((ROOT / "hooks/session_mode.py").is_file())
+                else:
+                    self.assertNotIn("hooks", data)
         manifest = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
         self.assertIn(f"version: {version}\n", manifest)
         self.assertEqual(set(re.findall(r"(?m)^  - (kiss[\w-]*)$", manifest)), SKILLS)

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="240" viewBox="0 0 880 240" role="img" aria-labelledby="title description">
+  <title id="title">KISS — Simplicity by Design</title>
+  <desc id="description">White KISS wordmark on a dark background with a concise engineering motto.</desc>
+  <rect x="1" y="1" width="878" height="238" rx="18" fill="#141414" stroke="#525252"/>
+  <g fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M288 52V122 M288 88L333 52 M288 88L333 122 M368 52V122 M455 52H407V87H455V122H407 M540 52H492V87H540V122H492"/>
+  </g>
+  <path d="M288 144H540" stroke="#777" stroke-width="1"/>
+  <text x="414" y="168" text-anchor="middle" fill="#ffffff" font-size="16" letter-spacing="3" font-family="system-ui,sans-serif">SIMPLICITY BY DESIGN</text>
+  <text x="440" y="208" text-anchor="middle" fill="#d4d4d4" font-size="18" font-family="system-ui,sans-serif">Less complexity. Not less engineering.</text>
+</svg>

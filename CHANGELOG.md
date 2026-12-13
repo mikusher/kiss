@@ -2,7 +2,13 @@
 
 All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 
-## [0.1.0] - Unreleased
+## [0.2.0] - Unreleased
+
+- Add optional Claude Code and Codex session-mode hooks with exact prompt activation, session isolation and cleanup.
+- Add contract tests and a monochrome project wordmark.
+- Keep native host compatibility explicitly unverified until real-host smoke tests are recorded.
+
+## [0.1.0] - Preview foundation
 
 - Introduce the KISS engineering principle and eight portable skills.
 - Add installable manifests for multiple agent hosts, including Hermes, Claude Code, Codex and Gemini CLI.

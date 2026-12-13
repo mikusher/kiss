@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/session_mode.py\" codex",
+            "commandWindows": "python \"$env:PLUGIN_ROOT/hooks/session_mode.py\" codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/session_mode.py\" codex",
+            "commandWindows": "python \"$env:PLUGIN_ROOT/hooks/session_mode.py\" codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/session_mode.py\" codex",
+            "commandWindows": "python \"$env:PLUGIN_ROOT/hooks/session_mode.py\" codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
