@@ -1,0 +1,140 @@
+name: Native host validation (no inference)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/host-validation.yml'
+      - '.claude-plugin/**'
+      - '.codex-plugin/**'
+      - '.agents/plugins/**'
+      - 'hooks/**'
+      - 'skills/**'
+      - 'plugin.yaml'
+      - '__init__.py'
+      - 'scripts/build_portable.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-skills-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install and remove the portable archive using skills CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/skills-home"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          export XDG_DATA_HOME="$HOME/.local/share"
+          export DISABLE_TELEMETRY=1
+          export SKILLS_NO_CONFIG=1
+          mkdir -p "$HOME" "$RUNNER_TEMP/skills-project"
+          python3 scripts/build_portable.py "$RUNNER_TEMP/portable"
+          (cd "$RUNNER_TEMP/portable"; sha256sum -c ./*.sha256)
+          python3 -m zipfile -e "$RUNNER_TEMP"/portable/*.zip "$RUNNER_TEMP/portable-source"
+          cd "$RUNNER_TEMP/skills-project"
+          git init -q
+          mkdir -p .claude/skills/unrelated
+          printf '%s\n' '---' 'name: unrelated' 'description: Sentinel skill; do not remove.' '---' 'Keep this file.' > .claude/skills/unrelated/SKILL.md
+          skills_cli() { npx --yes --package skills@1.10.1 skills "$@"; }
+          skills_cli --version
+          skills_cli add "$RUNNER_TEMP/portable-source" --project --agent claude-code --skill '*' --yes --copy --no-telemetry --no-config
+          skills_cli list --agent claude-code
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          source = Path(os.environ["RUNNER_TEMP"]) / "portable-source/skills"
+          for path in source.glob("*/SKILL.md"):
+              installed = Path(".claude/skills") / path.parent.name / "SKILL.md"
+              assert installed.is_file(), f"Not discovered in Claude skill directory: {installed}"
+              assert installed.read_bytes() == path.read_bytes(), f"Content mismatch: {installed}"
+          assert len(list(source.glob("*/SKILL.md"))) == 8
+          PY
+          skills_cli remove kiss kiss-design kiss-review kiss-audit kiss-debt kiss-gain kiss-help kiss-task-to-pr --agent claude-code --yes
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          for path in (Path(os.environ["RUNNER_TEMP"]) / "portable-source/skills").glob("*/SKILL.md"):
+              assert not (Path(".claude/skills") / path.parent.name).exists(), path
+          assert Path(".claude/skills/unrelated/SKILL.md").is_file()
+          PY
+  claude-manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Real Claude Code validator (no model call)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/claude-home"
+          export CLAUDE_CONFIG_DIR="$HOME/.claude"
+          export DISABLE_TELEMETRY=1
+          export DISABLE_AUTOUPDATER=1
+          mkdir -p "$HOME" "$RUNNER_TEMP/claude-check"
+          cd "$RUNNER_TEMP/claude-check"
+          claude_cli() { npx --yes --package @anthropic-ai/claude-code@2.1.346 claude "$@"; }
+          claude_cli --version
+          claude_cli plugin validate "$GITHUB_WORKSPACE" --strict
+          claude_cli plugin validate "$GITHUB_WORKSPACE/.claude-plugin/marketplace.json" --strict
+  codex-marketplace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Register and remove the local marketplace using Codex
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/codex-home"
+          export CODEX_HOME="$HOME/.codex"
+          mkdir -p "$CODEX_HOME" "$RUNNER_TEMP/codex-check"
+          cd "$RUNNER_TEMP/codex-check"
+          codex_cli() { npx --yes --package @openai/codex@0.177.4 codex "$@"; }
+          codex_cli --version
+          codex_cli plugin marketplace add "$GITHUB_WORKSPACE"
+          codex_cli plugin marketplace list | tee "$RUNNER_TEMP/codex-marketplaces.txt"
+          grep -w kiss "$RUNNER_TEMP/codex-marketplaces.txt"
+          codex_cli plugin marketplace remove kiss
+          codex_cli plugin marketplace list | tee "$RUNNER_TEMP/codex-marketplaces-after.txt"
+          if grep -w kiss "$RUNNER_TEMP/codex-marketplaces-after.txt"; then
+            echo "KISS marketplace still registered" >&2
+            exit 1
+          fi
+  hermes-doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Real Hermes plugin registration validator (no model call)
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="nousresearch/hermes-agent@sha256:e9dd9c02a6545a48f0f3d2c8540dfd5f84d1b2666bb14072adafacbaeaf4149d"
+          docker pull --platform linux/amd64 "$image"
+          docker run --rm --platform linux/amd64 --network none \
+            --user 10000:10000 --cap-drop ALL --security-opt no-new-privileges \
+            -e HOME=/tmp/hermes-home -e HERMES_HOME=/tmp/hermes-home \
+            -v "$GITHUB_WORKSPACE:/candidate:ro" \
+            --entrypoint /opt/hermes/.venv/bin/hermes "$image" plugins doctor /candidate --ci
