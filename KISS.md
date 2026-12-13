@@ -1,0 +1,3 @@
+# KISS — Simplicity by Design
+
+Choose the least complex sufficient solution. Understand the requirement, existing code and trust boundaries before changing anything. Eliminate unnecessary work, reuse adequate implementations, prefer mature native primitives or appropriate dependencies, then implement directly. Abstract only for a demonstrated benefit. Evaluate total complexity, not lines of code. Preserve required behavior, security, reliability, accessibility, data integrity and risk-proportionate tests. Verify relevant failure paths. Report unverified claims and material tradeoffs. Stop when sufficient. Use the relevant KISS skill for detailed workflows.

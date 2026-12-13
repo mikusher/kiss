@@ -8,9 +8,22 @@ An engineering mindset for AI agents: introduce only the complexity necessary to
 
 KISS is not code golf. A shorter diff, fewer dependencies or fewer tokens are useful signals, not proof of a simpler or safer system.
 
-## Start here
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Validate KISS](https://github.com/mikusher/kiss/actions/workflows/test.yml/badge.svg)](https://github.com/mikusher/kiss/actions/workflows/test.yml)
 
-Install or load the individual [Agent Skills](https://agentskills.io/) directories using your host's documented mechanism. See [installation](INSTALL.md). No hooks, runtime extension, telemetry, package installation or credentials are required.
+## Quick start
+
+```sh
+npx skills add mikusher/kiss
+```
+
+Hermes Agent:
+
+```sh
+hermes skills tap add mikusher/kiss
+hermes skills install mikusher/kiss/skills/kiss
+```
+
+Claude Code, Codex, Hermes and other agents have installation options in [INSTALL.md](INSTALL.md). See the [host compatibility matrix](docs/agent-portability.md) for what is prepared versus tested. No hooks or telemetry are required. Use one installation method per host.
 
 | Skill | Use when |
 | --- | --- |
@@ -19,6 +32,9 @@ Install or load the individual [Agent Skills](https://agentskills.io/) directori
 | [kiss-review](skills/kiss-review/SKILL.md) | Reviewing a proposed change |
 | [kiss-audit](skills/kiss-audit/SKILL.md) | Assessing complexity across a repository |
 | [kiss-debt](skills/kiss-debt/SKILL.md) | Tracking deliberate tradeoffs and simplification debt |
+| [kiss-help](skills/kiss-help/SKILL.md) | Quick reference and activation |
+| [kiss-gain](skills/kiss-gain/SKILL.md) | Evidence-based evaluation, not fabricated savings |
+| [kiss-task-to-pr](skills/kiss-task-to-pr/SKILL.md) | Bounded implementation and authorized PR workflow |
 
 ## The decision ladder
 
@@ -43,7 +59,9 @@ See [worked examples](examples/README.md) and [evaluation protocol](benchmarks/R
 
 ## Status
 
-Initial foundation, pre-release. No KISS performance or effectiveness results are claimed yet. Host-specific plugins, automatic installers, task-to-PR automation and publishing are intentionally out of scope until independently reviewed.
+Version 0.1.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Real-host smoke tests and comparative benchmark results are pending. The project includes no automatic publishing or persistent runtime hooks.
+
+See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) and [upstream maintenance](docs/upstream.md).
 
 ## Attribution
 

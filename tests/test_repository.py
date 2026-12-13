@@ -1,11 +1,12 @@
 """Structural validation only; does not evaluate agent behavior."""
+import importlib.util
 import json
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {"kiss", "kiss-design", "kiss-review", "kiss-audit", "kiss-debt"}
+SKILLS = {"kiss", "kiss-design", "kiss-review", "kiss-audit", "kiss-debt", "kiss-help", "kiss-gain", "kiss-task-to-pr"}
 
 
 class RepositoryTests(unittest.TestCase):
@@ -40,10 +41,44 @@ class RepositoryTests(unittest.TestCase):
             self.assertTrue(scenario["checks"])
 
     def test_no_inherited_runtime_or_publishing(self):
-        for name in ("hooks", "package.json", "pi-extension",
-                     ".github/workflows/publish.yml", ".claude-plugin",
-                     ".codex-plugin"):
+        for name in ("hooks", "pi-extension", ".github/workflows/publish.yml"):
             self.assertFalse((ROOT / name).exists(), name)
+
+    def test_versions_and_manifests(self):
+        version = (ROOT / "VERSION").read_text().strip()
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        for path in ("plugin.json", ".claude-plugin/plugin.json",
+                     ".codex-plugin/plugin.json", "gemini-extension.json",
+                     ".devin-plugin/plugin.json", ".github/plugin/plugin.json",
+                     ".qoder-plugin/plugin.json", "package.json"):
+            with self.subTest(path=path):
+                data = json.loads((ROOT / path).read_text())
+                self.assertEqual(data["version"], version)
+                self.assertNotIn("hooks", data)
+        manifest = (ROOT / "plugin.yaml").read_text()
+        self.assertIn(f"version: {version}\n", manifest)
+        self.assertEqual(set(re.findall(r"(?m)^  - (kiss[\w-]*)$", manifest)), SKILLS)
+        self.assertNotIn("provides_hooks", manifest)
+        self.assertTrue(json.loads((ROOT / "package.json").read_text())["private"])
+        self.assertEqual(json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())["plugins"][0]["version"], version)
+
+    def test_hermes_adapter_registration(self):
+        spec = importlib.util.spec_from_file_location("kiss_hermes", ROOT / "__init__.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        registered = {}
+
+        class Context:
+            def register_skill(self, name, path):
+                if name in registered:
+                    raise AssertionError("duplicate skill")
+                registered[name] = path
+
+        module.register(Context())
+        self.assertEqual(set(registered), SKILLS)
+        for name, path in registered.items():
+            self.assertEqual(path, ROOT / "skills" / name / "SKILL.md")
+            self.assertTrue(path.is_file())
 
     def test_upstream_attribution(self):
         self.assertIn("Copyright (c) 2026 DietrichGebert",

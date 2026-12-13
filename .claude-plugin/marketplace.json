@@ -1,0 +1,17 @@
+{
+  "name": "kiss",
+  "description": "Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.",
+  "owner": {
+    "name": "mikusher",
+    "url": "https://github.com/mikusher"
+  },
+  "plugins": [
+    {
+      "name": "kiss",
+      "description": "Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.",
+      "version": "0.1.0",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
