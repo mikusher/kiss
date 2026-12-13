@@ -24,10 +24,10 @@ The scope is fixed at eight skills. Native agent smoke tests and real comparativ
 ## 0.4 — Distribution
 
 - [x] Complete lifecycle guidance, portable skills archive, catalog readiness and read-only upstream discovery.
-- [ ] Pass CI and publish the 0.4.0 preview with portable assets.
+- [x] Pass CI and publish the 0.4.0 preview with portable assets.
 
 ## 1.0 — Final validation and stable release
 
-- [ ] Execute real installation and runtime smoke tests for supported hosts, including Hermes, Claude Code and Codex.
+- [ ] Pass the [native host validation workflow](https://github.com/mikusher/kiss/actions/workflows/host-validation.yml) and execute the authenticated host smoke tests in [final validation](docs/final-validation.md).
 - [ ] Run comparative agent benchmarks and report actual evidence.
 - [ ] Fix confirmed defects, record supported versions, publish stable only after review.
