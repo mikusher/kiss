@@ -23,7 +23,7 @@ hermes skills tap add mikusher/kiss
 hermes skills install mikusher/kiss/skills/kiss
 ```
 
-Claude Code, Codex, Hermes and other agents have installation options in [INSTALL.md](INSTALL.md). See the [host compatibility matrix](docs/agent-portability.md) for what is prepared versus tested. No hooks or telemetry are required. Use one installation method per host.
+Claude Code, Codex, Hermes and other agents have installation options in [INSTALL.md](INSTALL.md). See the [host compatibility matrix](docs/agent-portability.md) for what is prepared versus tested. No hooks are required for portable skills. The optional Hermes native plugin adds per-session modes. No telemetry. Use one installation method per host.
 
 | Skill | Use when |
 | --- | --- |
@@ -59,7 +59,7 @@ See [worked examples](examples/README.md) and [evaluation protocol](benchmarks/R
 
 ## Status
 
-Version 0.1.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Real-host smoke tests and comparative benchmark results are pending. The project includes no automatic publishing or persistent runtime hooks.
+Version 0.1.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Real-host smoke tests and comparative benchmark results are pending. The optional Hermes plugin provides session-local modes; other hosts currently use portable skills or manifests. Preview release publication is manual and gated by the test matrix.
 
 See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) and [upstream maintenance](docs/upstream.md).
 

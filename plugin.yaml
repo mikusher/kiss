@@ -2,6 +2,11 @@ name: kiss
 version: 0.1.0
 description: Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.
 author: mikusher
+provides_hooks:
+  - pre_llm_call
+  - on_session_finalize
+provides_commands:
+  - kiss
 provides_skills:
   - kiss
   - kiss-design
