@@ -71,7 +71,8 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r"(?m)^  - (kiss[\w-]*)$", manifest)), SKILLS)
         hooks = manifest.split("provides_hooks:\n", 1)[1].split("provides_commands:", 1)[0]
         self.assertEqual(set(re.findall(r"(?m)^  - (\w+)$", hooks)), {"pre_llm_call", "on_session_finalize"})
-        self.assertIn("provides_commands:\n  - kiss\n", manifest)
+        commands = manifest.split("provides_commands:\n", 1)[1].split("provides_skills:", 1)[0]
+        self.assertEqual(set(re.findall(r"(?m)^  - (kiss[\w-]*)$", commands)), SKILLS)
         self.assertNotIn("provides_tools", manifest)
         for path in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json",
                      ".github/plugin/marketplace.json"):

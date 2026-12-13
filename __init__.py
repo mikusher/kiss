@@ -8,8 +8,33 @@ OFF = "KISS mode is off. Earlier optional KISS mode guidance no longer applies; 
 
 
 def register(ctx):
-    for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    skills = sorted((ROOT / "skills").glob("*/SKILL.md"))
+    for path in skills:
         ctx.register_skill(path.parent.name, path)
+
+    def skill_command(name):
+        def invoke(raw_args, *, session_key=""):
+            prompt = f"Load and follow the bundled skill kiss:{name}."
+            if raw_args.strip():
+                prompt += "\n\nUser request for this workflow:\n" + raw_args.strip()
+            # Never guess a destination or retry an uncertain injection.
+            if not session_key:
+                return "Ask Hermes in this session: " + prompt
+            try:
+                accepted = ctx.inject_message(prompt, role="user", session_key=session_key)
+            except Exception:
+                return "KISS could not confirm dispatch. Check this session before retrying."
+            if accepted:
+                return f"Queued {name} in this session."
+            return "Dispatch refused. Ask Hermes in this session: " + prompt
+        return invoke
+
+    for path in skills:
+        name = path.parent.name
+        if name != "kiss":
+            ctx.register_command(name, skill_command(name),
+                                 description=f"Invoke the bundled {name} skill.",
+                                 args_hint="[target or notes]")
 
     # Do not let one gateway session change another session's mode.
     modes = {}

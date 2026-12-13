@@ -6,6 +6,8 @@ All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 
 - Add optional Claude Code and Codex session-mode hooks with exact prompt activation, session isolation and cleanup.
 - Add contract tests and a monochrome project wordmark.
+- Register all seven specialized Hermes commands; document native Claude/Codex skill invocation without duplicated command bodies.
+- Publish ordered preview versions from a reviewed release plan after exact-revision cross-platform checks.
 - Keep native host compatibility explicitly unverified until real-host smoke tests are recorded.
 
 ## [0.1.0] - Preview foundation
