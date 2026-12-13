@@ -1,12 +1,10 @@
 name: Publish KISS preview
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/release-plan.json']
   workflow_dispatch:
-    inputs:
-      version:
-        description: Exact VERSION value (without v)
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -16,37 +14,77 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-version:
+  resolve:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Require exact reviewed version
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
-        run: python3 -c "import os,pathlib,re; v=pathlib.Path('VERSION').read_text().strip(); assert re.fullmatch(r'0\.[0-9]+\.[0-9]+',v) and v == os.environ['REQUESTED_VERSION']"
+      - name: Resolve reviewed release plan
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          releases=$(python3 scripts/release_plan.py)
+          printf 'releases=%s\n' "$releases" >> "$GITHUB_OUTPUT"
   tests:
-    needs: verify-version
-    uses: ./.github/workflows/test.yml
+    needs: resolve
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        release: ${{ fromJSON(needs.resolve.outputs.releases) }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: ${{ matrix.release.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Test exact release revision
+        env:
+          EXPECTED_VERSION: ${{ matrix.release.version }}
+          EXPECTED_SHA: ${{ matrix.release.sha }}
+        run: python -c "import os,pathlib,subprocess; assert pathlib.Path('VERSION').read_text().strip()==os.environ['EXPECTED_VERSION']; assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['EXPECTED_SHA']"
+      - run: python -m unittest discover -s tests -v
   publish:
-    needs: [verify-version, tests]
+    needs: [resolve, tests]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Publish new immutable preview tag and release
+      - name: Publish ordered preview releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
+          RELEASES: ${{ needs.resolve.outputs.releases }}
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^0\.[0-9]+\.[0-9]+$ ]]
-          tag="v$VERSION"
-          # Creating the ref explicitly fails if the tag already exists.
-          gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" --silent
-          gh release create "$tag" --verify-tag --prerelease --title "KISS $tag" --notes "Preview: portable KISS skills, candidate agent adapters and executable acceptance fixtures. Native host smoke tests and comparative agent benchmarks are not certified. See CHANGELOG.md and INSTALL.md at this tag."
+          rows=$(python3 -c 'import json,os; print("\n".join(r["version"]+"\t"+r["sha"] for r in json.loads(os.environ["RELEASES"])))')
+          while IFS=$'\t' read -r version sha; do
+            [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+            tag="v$version"
+            if ! actual=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha'); then
+              gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$sha" --silent
+              actual=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')
+            fi
+            if [[ "$actual" != "$sha" ]]; then
+              echo "Refusing to move existing tag $tag" >&2
+              exit 1
+            fi
+            if status=$(gh release view "$tag" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease]|join(",")'); then
+              [[ "$status" == "false,true" ]] || { echo "Existing release requires review: $tag" >&2; exit 1; }
+              echo "Preview already published: $tag"
+            else
+              gh release create "$tag" --verify-tag --prerelease --title "KISS $tag" --notes "Preview at $sha. Automated repository checks passed. Live agent compatibility and comparative agent benchmarks are not certified. See CHANGELOG.md and INSTALL.md."
+            fi
+          done <<< "$rows"

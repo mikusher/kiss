@@ -14,12 +14,21 @@ class Context:
         self.skills = {}
         self.commands = {}
         self.hooks = {}
+        self.messages = []
+        self.accept = True
+        self.fail = False
 
     def register_skill(self, name, path):
         self.skills[name] = path
 
     def register_command(self, name, handler, **kwargs):
         self.commands[name] = handler
+
+    def inject_message(self, content, *, role, session_key):
+        if self.fail:
+            raise RuntimeError("Dispatch outcome unknown")
+        self.messages.append((content, role, session_key))
+        return self.accept
 
     def register_hook(self, name, handler):
         self.hooks[name] = handler
@@ -34,7 +43,29 @@ class RuntimeTests(unittest.TestCase):
 
     def test_registration(self):
         self.assertEqual(len(self.ctx.skills), 8)
+        self.assertEqual(set(self.ctx.commands), set(self.ctx.skills))
         self.assertEqual(set(self.ctx.hooks), {"pre_llm_call", "on_session_finalize"})
+
+    def test_specialized_commands_use_only_calling_route(self):
+        for name in sorted(set(self.ctx.skills) - {"kiss"}):
+            result = self.ctx.commands[name]("review this", session_key="session:a")
+            self.assertIn("Queued", result)
+            prompt, role, route = self.ctx.messages[-1]
+            self.assertIn(f"kiss:{name}.", prompt)
+            self.assertIn("review this", prompt)
+            self.assertEqual((role, route), ("user", "session:a"))
+        self.assertEqual(len(self.ctx.messages), 7)
+
+    def test_dispatch_refusal_and_missing_route(self):
+        command = self.ctx.commands["kiss-review"]
+        self.assertIn("Ask Hermes", command("staged"))
+        self.assertEqual(self.ctx.messages, [])
+        self.ctx.accept = False
+        self.assertIn("Dispatch refused", command("staged", session_key="session:b"))
+        self.assertEqual(len(self.ctx.messages), 1)
+        self.ctx.fail = True
+        self.assertIn("could not confirm", command("staged", session_key="session:b"))
+        self.assertEqual(len(self.ctx.messages), 1)
 
     def test_default_and_activation(self):
         self.assertEqual(self.context("a"), {"context": plugin.OFF})

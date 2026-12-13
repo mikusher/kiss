@@ -36,6 +36,16 @@ Claude Code, Codex, Hermes and other agents have installation options in [INSTAL
 | [kiss-gain](skills/kiss-gain/SKILL.md) | Evidence-based evaluation, not fabricated savings |
 | [kiss-task-to-pr](skills/kiss-task-to-pr/SKILL.md) | Bounded implementation and authorized PR workflow |
 
+## Use KISS in a session
+
+| Agent | Activate mode | Run a specialized skill |
+| --- | --- | --- |
+| Hermes plugin | `/kiss strict` | `/kiss-review` |
+| Claude Code plugin | `kiss mode strict` | `/kiss:kiss-review` |
+| Codex plugin | `kiss mode strict` | Select `$kiss-review` |
+
+Use [session modes](docs/session-modes.md) for all commands and host-specific boundaries. Native agent tests are deferred to final validation.
+
 ## The decision ladder
 
 1. Understand the requirement, existing behavior and invariants.
@@ -59,7 +69,7 @@ See [worked examples](examples/README.md) and [evaluation protocol](benchmarks/R
 
 ## Status
 
-Version 0.2.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Real-host smoke tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview release publication is manual and gated by the test matrix.
+Version 0.2.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Real-host smoke tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
 
 See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) and [upstream maintenance](docs/upstream.md).
 

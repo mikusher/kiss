@@ -7,6 +7,13 @@ provides_hooks:
   - on_session_finalize
 provides_commands:
   - kiss
+  - kiss-design
+  - kiss-review
+  - kiss-audit
+  - kiss-debt
+  - kiss-help
+  - kiss-gain
+  - kiss-task-to-pr
 provides_skills:
   - kiss
   - kiss-design

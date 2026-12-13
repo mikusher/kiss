@@ -1,25 +1,32 @@
 # Roadmap
 
-## 0.1 — Foundation and distribution
+The scope is fixed at eight skills. Native agent smoke tests and real comparative agent runs are deferred to the final validation stage. Automated checks remain release gates.
 
-- [x] Define KISS and portable implementation, design, review, audit, debt, help, task-to-PR and evaluation skills.
-- [x] Prepare versioned agent manifests, installation and update documentation.
-- [x] Add structural and adapter contract tests, plus a matched-run acceptance reporter.
-- [x] Add optional Hermes session-local mode and explicit release workflow.
-- [ ] Run the full cross-platform test matrix and publish the reviewed 0.1.0 preview.
-- [ ] Record real Hermes, Claude Code and Codex smoke tests; these are required before claiming verified support, not before a labeled preview.
+## 0.1 — Foundation
 
-## 0.2 — Evidence and richer distribution
+- [x] Core skills, portable distribution, version consistency and initial acceptance fixtures.
+- [x] Automated CI passed on the reviewed 0.1.0 revision.
+- [ ] Publish the pinned 0.1.0 preview.
 
-- [x] Add an initial three-task executable suite, balanced seeded run plan, workspace preparation and acceptance evaluation.
-- [ ] Expand coverage to the remaining seven scenarios, automate isolated host invocation, and collect comparative results for baseline, Ponytail and KISS.
-- [x] Add optional Claude Code and Codex runtime candidates and a project wordmark.
-- [ ] Verify native runtime installation, activation, isolation, trust and update on real hosts. Extend other hosts only when useful.
-- [ ] Validate Pi, OpenCode, Cursor, OpenClaw, Kimi, Devin, Qoder, Copilot, Cline, Windsurf, Antigravity and other requested hosts; prefer native skills over duplicate runtime adapters.
-- [ ] Submit to agent catalogs only after their current requirements and smoke tests are satisfied.
+## 0.2 — Runtime
 
-## 1.0 — Stable
+- [x] Optional Hermes, Claude Code and Codex session runtime candidates.
+- [x] Native skill invocation paths and Hermes specialized commands.
+- [x] Wordmark, README and explicit preview release workflow.
+- [ ] Pass CI and publish the 0.2.0 preview.
 
-- [ ] Document supported host versions, compatibility contracts, reproducible evidence, migration policy and release checks.
+## 0.3 — Evidence
 
-This is a priority list, not a delivery promise. Remove or reorder items when evidence changes.
+- [ ] Extend the three executable benchmark fixtures; distinguish deterministic checks from human design review.
+- [ ] Prepare repeatable agent invocation and isolated evaluation with provenance, without claiming results before execution.
+
+## 0.4 — Distribution
+
+- [ ] Complete installation, update, rollback and removal guidance for priority agents.
+- [ ] Add upstream change review and catalog submission preparation. Keep optional hosts portable when native adapters add no justified benefit.
+
+## 1.0 — Final validation and stable release
+
+- [ ] Execute real installation and runtime smoke tests for supported hosts, including Hermes, Claude Code and Codex.
+- [ ] Run comparative agent benchmarks and report actual evidence.
+- [ ] Fix confirmed defects, record supported versions, publish stable only after review.
