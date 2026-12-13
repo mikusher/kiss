@@ -1,17 +1,12 @@
-# Examples
+# Worked examples
 
-Real model output, verbatim from benchmark runs, the same task answered by the same model
-with no skill (`## Without Ponytail`) and with ponytail (`## With Ponytail`), so you can
-compare side by side. Model: Claude Haiku 4.5, temperature 1, source `benchmarks/output.json`.
+These are illustrative decisions, not benchmark results.
 
-These are not hand-written. Reproduce them yourself:
-`npx promptfoo@latest eval -c benchmarks/promptfooconfig.yaml`. Method, all three models, and
-median-of-10 numbers: [../benchmarks/](../benchmarks/).
-
-| Example | Without (LOC) | With (LOC) |
-|---|--:|--:|
-| [Email Validation](email-validation.md) | 75 | 3 |
-| [Debounce](debounce.md) | 116 | 10 |
-| [CSV Sum](csv-sum.md) | 20 | 3 |
-| [Countdown Timer](react-countdown.md) | 267 | 9 |
-| [Rate Limiting](rate-limit.md) | 128 | 10 |
+| Situation | KISS decision | Verify |
+| --- | --- | --- |
+| Duplicate email registration | Use a database unique constraint and handle conflict; do not rely on check-then-insert | Concurrent inserts, normalization, error mapping |
+| Shared tenant access policy | Retain a cohesive authorization boundary even with one implementation | Cross-tenant denial, every entry point, default deny |
+| Date picker | Reuse an existing accessible component or native control where requirements permit | Keyboard access, browser behavior, date semantics |
+| Cache proposal | Measure bottleneck; cache only if needed with correct isolation and invalidation | Latency, stale data, tenant isolation |
+| Small service deployment | Prefer simple deployment topology when SLOs and isolation allow | Recovery, scaling, failure handling |
+| Security bug in shared helper | Trace affected callers and fix at the authoritative enforcement boundary | Regression and negative tests across callers |
