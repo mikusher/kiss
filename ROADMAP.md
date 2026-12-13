@@ -19,12 +19,12 @@ The scope is fixed at eight skills. Native agent smoke tests and real comparativ
 
 - [x] Prepare all ten scenarios, including eight executable code tasks and two review-only decisions; require explicit review evidence.
 - [x] Add driver-based experiment orchestration and exact-plan reporting; external isolation and live driver validation remain final-stage work.
-- [ ] Pass CI and publish the 0.3.0 preview.
+- [x] Pass CI and publish the 0.3.0 preview.
 
 ## 0.4 — Distribution
 
-- [ ] Complete installation, update, rollback and removal guidance for priority agents.
-- [ ] Add upstream change review and catalog submission preparation. Keep optional hosts portable when native adapters add no justified benefit.
+- [x] Complete lifecycle guidance, portable skills archive, catalog readiness and read-only upstream discovery.
+- [ ] Pass CI and publish the 0.4.0 preview with portable assets.
 
 ## 1.0 — Final validation and stable release
 

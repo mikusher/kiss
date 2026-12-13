@@ -2,7 +2,13 @@
 
 All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 
-## [0.3.0] - Unreleased
+## [0.4.0] - Unreleased
+
+- Publish a reproducible data-only portable skills ZIP with SHA-256 integrity file; no hooks or native manifests in the ZIP.
+- Add explicit lifecycle and rollback guidance, catalog readiness checklist, and read-only weekly upstream comparison.
+- Keep host verification and comparative benchmarks for final validation.
+
+## [0.3.0] - Preview
 
 - Prepare all ten benchmark scenarios: eight code tasks with executable acceptance and two review-only engineering decisions.
 - Require explicit evidence for human review criteria; add balanced driver orchestration with pinned skill revisions and retained execution failures.

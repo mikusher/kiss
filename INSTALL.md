@@ -2,6 +2,14 @@
 
 KISS is distributed as standard Agent Skills plus thin native manifests. All commands below are intended for the distribution revision containing these files. Real-host smoke tests are still pending; see [compatibility status](docs/agent-portability.md). Choose one installation method per host.
 
+## Choose your distribution
+
+- **Portable skills only:** the release ZIP contains no executable hooks. See [portable installation](docs/portable-install.md) and [GitHub releases](https://github.com/mikusher/kiss/releases). Verify its adjacent SHA-256 file before extraction.
+- **Native plugin:** use a reviewed full Git checkout or the host's Git marketplace. These variants can execute hooks; review them and grant only intended permissions.
+- **Project instructions:** use KISS.md explicitly, without installing a runtime.
+
+Keep one route per host. For reproducible installs pin a reviewed commit; moving branches and third-party installer versions can change independently. Do not silently overwrite customized skills.
+
 ## Universal skills CLI
 
 Using the [skills CLI](https://github.com/vercel-labs/skills), review its requirements and trust the installer before running:
@@ -9,10 +17,10 @@ Using the [skills CLI](https://github.com/vercel-labs/skills), review its requir
 ```sh
 npx skills add mikusher/kiss
 npx skills check
-npx skills update
+npx skills update kiss kiss-design kiss-review kiss-audit kiss-debt kiss-gain kiss-help kiss-task-to-pr
 ```
 
-Select your host and skills interactively. Use the CLI's lockfile and reviewed commit for reproducible project installs. Follow its documented removal command rather than deleting unrelated files.
+Select your host and skills interactively. Use the CLI's lockfile and reviewed commit for reproducible project installs. Inspect installed names with `npx skills list`; remove the selected KISS skills with `npx skills remove kiss kiss-design kiss-review kiss-audit kiss-debt kiss-gain kiss-help kiss-task-to-pr` in the same scope. For rollback, restore the reviewed project lockfile and use the CLI's documented lockfile restore, or reinstall from a previous reviewed local checkout. Do not run broad update/removal commands for unrelated skills. Review third-party installer behavior independently.
 
 ## Hermes Agent
 
@@ -50,7 +58,7 @@ hermes plugins check-updates
 hermes plugins update kiss
 ```
 
-For a reproducible installation, use `hermes plugins install mikusher/kiss --ref <full-40-character-reviewed-commit>` instead. Pinned plugins do not move on ordinary updates. To update or roll back a pin, explicitly reinstall the selected reviewed commit using the host's documented force/reinstall mechanism. Disable or remove with `hermes plugins disable kiss` or `hermes plugins remove kiss`. Do not install both routes in the same profile. See [Hermes skills documentation](https://hermesagent.com/docs/user-guide/features/skills) and [plugin lifecycle documentation](https://hermesagent.com/docs/user-guide/features/plugins).
+For a reproducible installation, use `hermes plugins install mikusher/kiss --ref <full-40-character-reviewed-commit>` instead. Pinned plugins do not move on ordinary updates. To change a pin or roll back, review the target commit, back up local changes, and use `hermes plugins install mikusher/kiss --force --ref <reviewed-full-sha>` only after reviewing the host's force/reinstall behavior. Do not use force to bypass a security warning. Confirm the installed revision and activation state. Disable or remove with `hermes plugins disable kiss` or `hermes plugins remove kiss`. Do not install both routes in the same profile. See [Hermes skills documentation](https://hermesagent.com/docs/user-guide/features/skills) and [plugin lifecycle documentation](https://hermesagent.com/docs/user-guide/features/plugins).
 
 ## Claude Code
 
@@ -59,7 +67,7 @@ For a reproducible installation, use `hermes plugins install mikusher/kiss --ref
 /plugin install kiss@kiss
 ```
 
-Refresh the marketplace and update using Claude Code's plugin manager. See [marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces).
+Inspect installed plugins with `claude plugin list`. Use Claude Code's plugin manager to refresh, update, disable and uninstall `kiss@kiss`, retaining the same installation scope. Remove the KISS marketplace only if it is no longer needed. For a pinned test or rollback, use `claude --plugin-dir /absolute/path/to/reviewed/checkout` in a disposable session rather than mixing it with the installed plugin. Inspect the host version's supported options. See [marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces).
 
 ## Codex / ChatGPT desktop
 
@@ -68,7 +76,7 @@ codex plugin marketplace add mikusher/kiss
 codex plugin marketplace upgrade kiss
 ```
 
-Select KISS from the available local marketplace in the desktop plugin directory. Use a reviewed ref for pinned installs. See [plugin packaging](https://developers.openai.com/plugins/build/plugins).
+Inspect sources with `codex plugin marketplace list`. Select KISS in the desktop plugin directory; install and remove the plugin through the host's UI. For a pinned marketplace use `codex plugin marketplace add mikusher/kiss --ref <reviewed-tag-or-commit>`; to roll back, remove the KISS plugin/source and register the previous reviewed ref, then reinstall. `codex plugin marketplace remove kiss` removes the source, not a substitute for confirming the plugin is uninstalled. Refresh/restart as documented. See [plugin packaging](https://developers.openai.com/plugins/build/plugins).
 
 ## Optional Claude Code and Codex runtime
 
@@ -89,4 +97,4 @@ python3 -m unittest discover -s tests -v
 
 Replace the placeholder with a real reviewed revision. Copy the desired complete skill directories into the host's documented location. For hosts without skills, use KISS.md as project instructions, preserving any existing instructions. Update by reviewing the new revision first and replacing only the KISS files. Remove only installed KISS files to uninstall.
 
-No KISS-owned background process, telemetry, credentials or automatic self-update is required.
+No KISS-owned background process, telemetry, credentials or automatic self-update is required. Native hosts may have their own automatic updates or telemetry. See [catalog readiness](docs/catalogs.md) for publication status.

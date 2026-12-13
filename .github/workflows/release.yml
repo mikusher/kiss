@@ -53,12 +53,22 @@ jobs:
           EXPECTED_SHA: ${{ matrix.release.sha }}
         run: python -c "import os,pathlib,subprocess; assert pathlib.Path('VERSION').read_text().strip()==os.environ['EXPECTED_VERSION']; assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['EXPECTED_SHA']"
       - run: python -m unittest discover -s tests -v
+      - name: Build data-only portable distribution
+        if: matrix.os == 'ubuntu-latest'
+        run: python scripts/build_portable.py dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: kiss-dist-${{ matrix.release.version }}
+          path: dist/
+          if-no-files-found: error
   publish:
     needs: [resolve, tests]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - name: Publish ordered preview releases
         env:
@@ -73,6 +83,13 @@ jobs:
             [[ "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]
             [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
             tag="v$version"
+            folder="dist/kiss-dist-$version"
+            gh run download "$GITHUB_RUN_ID" --name "kiss-dist-$version" --dir "$folder"
+            archive="kiss-skills-$tag.zip"
+            checksum="$archive.sha256"
+            # Verify only the two expected data files; never execute archive content.
+            expected=$(sha256sum "$folder/$archive" | cut -d' ' -f1)
+            [[ "$(cat "$folder/$checksum")" == "$expected  $archive" ]]
             if ! actual=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha'); then
               gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$sha" --silent
               actual=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')
@@ -83,8 +100,20 @@ jobs:
             fi
             if status=$(gh release view "$tag" --json isDraft,isPrerelease --jq '[.isDraft,.isPrerelease]|join(",")'); then
               [[ "$status" == "false,true" ]] || { echo "Existing release requires review: $tag" >&2; exit 1; }
+              # A rerun may fill in missing assets but must never replace a different asset.
+              for asset in "$archive" "$checksum"; do
+                existing=$(gh release view "$tag" --json assets --jq '.assets[].name')
+                if grep -Fxq "$asset" <<< "$existing"; then
+                  scratch=$(mktemp -d)
+                  gh release download "$tag" --pattern "$asset" --dir "$scratch"
+                  cmp "$folder/$asset" "$scratch/$asset"
+                  rm -r "$scratch"
+                else
+                  gh release upload "$tag" "$folder/$asset"
+                fi
+              done
               echo "Preview already published: $tag"
             else
-              gh release create "$tag" --verify-tag --prerelease --title "KISS $tag" --notes "Preview at $sha. Automated repository checks passed. Live agent compatibility and comparative agent benchmarks are not certified. See CHANGELOG.md and INSTALL.md."
+              gh release create "$tag" "$folder/$archive" "$folder/$checksum" --verify-tag --prerelease --title "KISS $tag" --notes "Preview at $sha. Automated repository checks passed. Includes a hook-free portable skills pack and SHA-256 checksum. Live agent compatibility and comparative agent benchmarks are not certified. See CHANGELOG.md and INSTALL.md."
             fi
           done <<< "$rows"

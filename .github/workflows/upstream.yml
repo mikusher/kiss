@@ -1,0 +1,35 @@
+name: Review upstream changes
+
+on:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Compare reviewed upstream pin to current HEAD
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$(cat .github/upstream-base)
+          head=$(git ls-remote https://github.com/DietrichGebert/ponytail.git HEAD | cut -f1)
+          [[ "$base" =~ ^[0-9a-f]{40}$ && "$head" =~ ^[0-9a-f]{40}$ ]]
+          {
+            echo '## Ponytail upstream review'
+            echo "Reviewed pin: $base"
+            echo "Current HEAD: $head"
+            if [[ "$base" == "$head" ]]; then
+              echo 'No new upstream commit.'
+            else
+              echo "Review: https://github.com/DietrichGebert/ponytail/compare/$base...$head"
+              echo 'No upstream content was executed, merged, or imported.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

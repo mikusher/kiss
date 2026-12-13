@@ -33,3 +33,7 @@ For each real host run, record the following in a PR or issue using the host int
 | Remove | KISS skills disappear without changing unrelated skills or settings |
 
 Documentation review is not an executed smoke test. Hermes documents Git plugin pinning by full commit SHA and explicit update/disable/remove commands; Codex documents marketplace-relative plugin paths and compatibility manifests. See the [installation guide](../INSTALL.md) for links and commands. No host is promoted to verified until an actual record exists.
+
+## Distribution boundary
+
+Portable installation is the fallback for every host that supports Agent Skills: see [portable install](portable-install.md). Native manifests beyond the three priority runtime hosts are candidates, not verified support. Do not add a runtime adapter unless the host has a concrete need and documented extension contract. Record all final smoke-test evidence with exact host and KISS versions. Catalog submission remains a final-validation action; see [catalog readiness](catalogs.md).
