@@ -1,6 +1,6 @@
 # Final validation — release 1.0 gate
 
-The four preview releases are published. Do not equate repository/contract tests with real model behavior. Keep the scope fixed at eight skills. The native host validation workflow runs real host CLI/package validation without API keys or inference. It uses pinned versions: skills CLI 1.10.1, Claude Code 2.1.346, Codex 0.177.4, and the amd64 Hermes 1.0.3 image digest recorded in the workflow. It runs in disposable GitHub runners with read-only repository access. This is not a claim that the checks have passed; inspect the actual [workflow runs](https://github.com/mikusher/kiss/actions/workflows/host-validation.yml).
+The four preview releases are published. Do not equate repository/contract tests with real model behavior. Keep the scope fixed at eight skills. The native host validation workflow runs real host CLI/package validation without API keys or inference. It uses pinned versions: skills CLI 1.10.1, Claude Code 2.1.346, Codex 0.177.4, and the amd64 Hermes 1.0.3 image digest recorded in the workflow. It runs in disposable GitHub runners with read-only repository access. All four no-inference jobs passed in [run 49094279866](https://github.com/mikusher/kiss/actions/runs/49094279866) on the final-validation PR.
 
 | Check | What it establishes | What it does not establish |
 | --- | --- | --- |
@@ -8,6 +8,21 @@ The four preview releases are published. Do not equate repository/contract tests
 | Claude Code validator | Native plugin/marketplace schema acceptance | Live hook behavior or authentication |
 | Codex marketplace | Local marketplace registration and removal | Desktop installation or live skill/hook behavior |
 | Hermes Doctor | Real host plugin loading and registration validation | Gateway dispatch or live model behavior |
+
+## Hermes — maintainer-reported runtime acceptance
+
+Reported on 2026-12-13 for KISS v0.4.0, target commit 51cbb0b9a53f5d0b531c5036601a12d8b0f0709f. The maintainer reports a follow-up live test with overall GO, subject to documenting gateway opt-in. The full report and host-version details have not yet been reviewed here. This summary records reported observations, not independently reproduced results.
+
+| Check | Reported result |
+| --- | --- |
+| Official pinned CLI install, registry listing/show/doctor, disable/enable | Pass; previous manual-clone registry limitations no longer reproduced |
+| Mode commands and actual pre-LLM context | Pass |
+| Default gateway refusal and opt-in dispatch of all seven specialized commands | Pass; permission revoked after test |
+| Session mode isolation | Pass |
+| Exact host version, finalization/restart evidence, update/rollback/removal details and full logs | Awaiting complete report review |
+| v0.4.1 guidance patch live regression | Not run |
+
+No automatic permission grant or lifecycle workaround is warranted by these results. The patch clarifies the host consent setting and official install route without changing dispatch behavior. Confirm the full sanitized report before claiming complete verified Hermes compatibility.
 
 ## Remaining real-agent acceptance
 

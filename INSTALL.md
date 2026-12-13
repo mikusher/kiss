@@ -49,7 +49,26 @@ After enabling the plugin and starting an active session, use:
 /kiss off
 ```
 
-The mode starts off; bare /kiss enables balanced mode or reports the current active mode. It is scoped to the host session, in memory only, and resets on process restart or session finalization. The off hook sends a brief superseding instruction because Hermes may replay earlier context. It does not erase prior messages. Explicitly loaded skills remain available. On hosts that do not supply a session ID to the slash command, activation is refused rather than shared globally. If a conversation rotates its session ID, activate the mode again. Native plugin skills are explicitly loadable by name, e.g. ask Hermes to load kiss:kiss-review. Actual host smoke tests are pending; portable skills remain the no-hook alternative.
+The mode starts off; bare /kiss enables balanced mode or reports the current active mode. It is scoped to the host session, in memory only, and resets on process restart or session finalization. The off hook sends a brief superseding instruction because Hermes may replay earlier context. It does not erase prior messages. Explicitly loaded skills remain available. On hosts that do not supply a session ID to the slash command, activation is refused rather than shared globally. If a conversation rotates its session ID, activate the mode again. Native plugin skills are explicitly loadable by name, e.g. ask Hermes to load kiss:kiss-review. A maintainer-reported live validation of v0.4.0 confirmed mode transitions, session isolation and authorized specialized dispatch. See [validation status](docs/final-validation.md). Portable skills remain the no-hook alternative.
+
+### Optional automatic skill dispatch (gateway)
+
+The seven specialized commands (for example `/kiss-review`) use Hermes' session-bound message API. In a gateway session, automatic dispatch requires explicit permission in the active Hermes profile. The secure default is disabled. To opt in, merge only this setting into the existing configuration:
+
+```yaml
+plugins:
+  entries:
+    kiss:
+      allow_gateway_injection: true
+```
+
+Reload/restart the affected profile using the host's supported mechanism. This is a Hermes host permission, not a KISS plugin setting; it may not appear in `hermes plugins config kiss`. It allows the plugin to request an agent turn; normal host authorization and tool approvals still apply. It is not required for `/kiss` modes or manual skill selection (for example, ask Hermes to load `kiss:kiss-review`).
+
+Set the value to false or remove the override and reload the affected profile to revoke automatic gateway dispatch. A refusal can also arise from other host restrictions; never broaden permissions merely to eliminate the message.
+
+### Managed plugin lifecycle
+
+Use `hermes plugins install` for installations managed by the host CLI. A manually cloned, locally discovered plugin may load without appearing in the managed registry; CLI list/show/disable/remove then need not operate on that copy. Inspect existing plugin locations and use a clean test profile or remove the manually installed KISS copy through its original installation method before switching. Do not mix the two installation methods. Verify disable/enable in a fresh session after the host reloads its configuration.
 
 Review the plugin before enabling. For an unpinned Git-installed plugin, inspect and apply updates explicitly:
 

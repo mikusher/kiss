@@ -2,7 +2,13 @@
 
 All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 
-## [0.4.0] - Unreleased
+## [0.4.1] - Unreleased
+
+- Explain the optional Hermes gateway injection permission in installation and runtime guidance; include actionable refusal feedback without changing authorization or routing.
+- Clarify official CLI lifecycle versus manual discovery.
+- Record maintainer-reported v0.4.0 live Hermes GO with full evidence review pending.
+
+## [0.4.0] - Preview
 
 - Publish a reproducible data-only portable skills ZIP with SHA-256 integrity file; no hooks or native manifests in the ZIP.
 - Add explicit lifecycle and rollback guidance, catalog readiness checklist, and read-only weekly upstream comparison.

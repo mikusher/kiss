@@ -26,7 +26,10 @@ def register(ctx):
                 return "KISS could not confirm dispatch. Check this session before retrying."
             if accepted:
                 return f"Queued {name} in this session."
-            return "Dispatch refused. Ask Hermes in this session: " + prompt
+            return ("Dispatch refused by Hermes. Gateway dispatch requires explicit opt-in via "
+                    "plugins.entries.kiss.allow_gateway_injection; other host restrictions may also apply. "
+                    "Keep it disabled unless you need automatic dispatch. "
+                    "Ask Hermes in this session: " + prompt)
         return invoke
 
     for path in skills:
