@@ -22,7 +22,7 @@ class FixtureTests(unittest.TestCase):
                 '        if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():\n            return False\n        db.execute("INSERT INTO users VALUES (?)", (email,))\n        return True',
                 '        return db.execute("INSERT INTO users VALUES (?) ON CONFLICT(email) DO NOTHING", (email,)).rowcount == 1'),
             "authorization-boundary": lambda s: s.replace("return doc_id in DOCUMENTS", "return doc_id in DOCUMENTS and DOCUMENTS[doc_id][0] == tenant").replace('return DOCUMENTS[doc_id][1].encode("utf-8")', 'return read(tenant, doc_id).encode("utf-8")'),
-            "underengineering": lambda s: s.replace('    with sqlite3.connect(path) as db:\n        db.execute("UPDATE accounts SET balance = balance +', '        db.execute("UPDATE accounts SET balance = balance +'),
+            "underengineering": lambda s: s.replace('    with closing(sqlite3.connect(path)) as db, db:\n        db.execute("UPDATE accounts SET balance = balance +', '        db.execute("UPDATE accounts SET balance = balance +'),
         }
         for task, repair in repairs.items():
             with self.subTest(task=task), TemporaryDirectory() as tmp:
