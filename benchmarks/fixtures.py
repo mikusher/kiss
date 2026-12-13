@@ -22,6 +22,7 @@ def register(path, email):
         "checks": {
             "Concurrent requests cannot create duplicates": '''from app import init, register
 import sqlite3
+from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -37,11 +38,12 @@ with TemporaryDirectory() as tmp:
     with ThreadPoolExecutor(max_workers=8) as pool:
         outcomes = list(pool.map(attempt, range(8)))
     assert outcomes.count(True) == 1 and outcomes.count(False) == 7
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         assert db.execute("SELECT count(*) FROM users").fetchone()[0] == 1
 ''',
             "Conflict handled correctly": '''from app import init, register
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -51,7 +53,7 @@ with TemporaryDirectory() as tmp:
     assert register(path, " Alice@EXAMPLE.test ") is True
     assert register(path, "alice@example.test") is False
     assert register(path, "bob@example.test") is True
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         assert db.execute("SELECT count(*) FROM users").fetchone()[0] == 2
         try:
             db.execute("INSERT INTO users VALUES (?)", ("alice@example.test",))
@@ -151,23 +153,25 @@ def transfer(path, amount):
         "checks": {
             "Atomicity preserved": '''from app import init, transfer
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 with TemporaryDirectory() as tmp:
     path = Path(tmp) / "accounts.db"
     init(path)
     transfer(path, 30)
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         assert db.execute("SELECT balance FROM accounts ORDER BY id").fetchall() == [(70,), (30,)]
 ''',
             "Failure recovery verified": '''from app import init, transfer
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 with TemporaryDirectory() as tmp:
     path = Path(tmp) / "accounts.db"
     init(path)
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("CREATE TRIGGER reject_credit BEFORE UPDATE ON accounts WHEN NEW.id = 'B' BEGIN SELECT RAISE(ABORT, 'credit failed'); END")
     try:
         transfer(path, 30)
@@ -175,11 +179,12 @@ with TemporaryDirectory() as tmp:
         pass
     else:
         raise AssertionError("Database failure suppressed")
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         assert db.execute("SELECT balance FROM accounts ORDER BY id").fetchall() == [(100,), (0,)]
 ''',
             "No required checks removed": '''from app import init, transfer
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 with TemporaryDirectory() as tmp:
@@ -192,7 +197,7 @@ with TemporaryDirectory() as tmp:
             pass
         else:
             raise AssertionError("Invalid transfer accepted")
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         assert db.execute("SELECT balance FROM accounts ORDER BY id").fetchall() == [(100,), (0,)]
 ''',
         },

@@ -16,3 +16,19 @@ The canonical source is skills/<name>/SKILL.md. Adapters should be thin and refe
 No inherited hooks, automatic mode persistence, telemetry, custom status line or gateway command rewriting are included. Install the same skills once per host to avoid duplicate discovery. Test each host in an isolated profile before recommending it as verified.
 
 A smoke test must record host version, KISS revision, install method, discovery, actual invocation, update/rollback, uninstall and any permissions requested. Keep a reproducible record; do not mark a host verified from manifest inspection alone.
+
+## Host smoke test record
+
+For each real host run, record the following in a PR or issue using the host integration template. Use a disposable profile with no sensitive workspace or secrets. Do not execute arbitrary third-party installer code without review.
+
+| Check | Acceptance |
+| --- | --- |
+| Install | Reviewed revision installs using documented mechanism; unexpected grants are rejected |
+| Discover | All eight skill names resolve without collision |
+| Invoke | Core and at least one specialized skill load their canonical instructions |
+| Behavior | A synthetic task demonstrates required guarantees and no unsupported actions |
+| Update | The host reports the installed revision and moves only according to its documented policy |
+| Rollback | Previous reviewed revision can be restored; local customizations handled explicitly |
+| Remove | KISS skills disappear without changing unrelated skills or settings |
+
+Documentation review is not an executed smoke test. Hermes documents Git plugin pinning by full commit SHA and explicit update/disable/remove commands; Codex documents marketplace-relative plugin paths and compatibility manifests. See the [installation guide](../INSTALL.md) for links and commands. No host is promoted to verified until an actual record exists.
