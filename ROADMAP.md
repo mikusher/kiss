@@ -10,7 +10,8 @@
 
 ## 0.2 — Evidence and richer distribution
 
-- [ ] Build executable fixtures and a reproducible comparative benchmark runner for baseline, Ponytail and KISS.
+- [x] Add an initial three-task executable suite, balanced seeded run plan, workspace preparation and acceptance evaluation.
+- [ ] Expand coverage to the remaining seven scenarios, automate isolated host invocation, and collect comparative results for baseline, Ponytail and KISS.
 - [ ] Port useful host-specific capabilities individually after reviewing their contracts and permissions (including optional persistent activation and slash commands).
 - [ ] Validate Pi, OpenCode, Cursor, OpenClaw, Kimi, Devin, Qoder, Copilot, Cline, Windsurf, Antigravity and other requested hosts; prefer native skills over duplicate runtime adapters.
 - [ ] Submit to agent catalogs only after their current requirements and smoke tests are satisfied.
