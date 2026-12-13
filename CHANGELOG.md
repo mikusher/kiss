@@ -7,7 +7,7 @@ All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 - Introduce the KISS engineering principle and eight portable skills.
 - Add installable manifests for multiple agent hosts, including Hermes, Claude Code, Codex and Gemini CLI.
 - Add an explicit update, rollback and upstream review process.
-- Add structural validation, version consistency and Hermes adapter contract tests.
+- Add structural validation, version consistency, Hermes adapter contract tests and an observed-run acceptance reporter.
 - Replace inherited Ponytail runtime behavior and benchmark claims with KISS-specific evaluation criteria.
 
 This is a release candidate, not an assertion that a Git tag, published package or host smoke test exists.

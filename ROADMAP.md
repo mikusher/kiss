@@ -4,7 +4,7 @@
 
 - [x] Define KISS and portable implementation, design, review, audit, debt, help, task-to-PR and evaluation skills.
 - [x] Prepare versioned agent manifests, installation and update documentation.
-- [x] Add structural and adapter contract tests.
+- [x] Add structural and adapter contract tests, plus a matched-run acceptance reporter.
 - [ ] Run real installation, discovery, invocation, update and uninstall smoke tests in each advertised host.
 - [ ] Publish a reviewed first GitHub release after checks pass.
 
