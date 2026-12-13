@@ -31,7 +31,14 @@ Install other KISS skills with the same explicit repository path. The alternativ
 hermes plugins install mikusher/kiss --enable
 ```
 
-Review the plugin before enabling. Use the host's plugin update and uninstall commands; do not install both routes in the same profile. See [Hermes skills documentation](https://hermesagent.com/docs/user-guide/features/skills).
+Review the plugin before enabling. For an unpinned Git-installed plugin, inspect and apply updates explicitly:
+
+```sh
+hermes plugins check-updates
+hermes plugins update kiss
+```
+
+For a reproducible installation, use `hermes plugins install mikusher/kiss --ref <full-40-character-reviewed-commit>` instead. Pinned plugins do not move on ordinary updates. To update or roll back a pin, explicitly reinstall the selected reviewed commit using the host's documented force/reinstall mechanism. Disable or remove with `hermes plugins disable kiss` or `hermes plugins remove kiss`. Do not install both routes in the same profile. See [Hermes skills documentation](https://hermesagent.com/docs/user-guide/features/skills) and [plugin lifecycle documentation](https://hermesagent.com/docs/user-guide/features/plugins).
 
 ## Claude Code
 
