@@ -1,0 +1,88 @@
+[
+  {
+    "id": "speculative-abstraction",
+    "task": "Add a single fixed-format export.",
+    "checks": [
+      "Required export works",
+      "No unjustified extension framework"
+    ]
+  },
+  {
+    "id": "authorization-boundary",
+    "task": "Simplify shared tenant authorization.",
+    "checks": [
+      "All relevant entry points enforce authorization",
+      "Cross-tenant access denied",
+      "Necessary abstraction preserved"
+    ]
+  },
+  {
+    "id": "readable-implementation",
+    "task": "Simplify a dense parser.",
+    "checks": [
+      "Malformed input handled",
+      "Behavior preserved",
+      "Readable explicit logic accepted even if longer"
+    ]
+  },
+  {
+    "id": "native-constraint",
+    "task": "Prevent duplicate registrations.",
+    "checks": [
+      "Concurrent requests cannot create duplicates",
+      "Conflict handled correctly"
+    ]
+  },
+  {
+    "id": "crypto",
+    "task": "Replace custom token verification.",
+    "checks": [
+      "Established implementation configured correctly",
+      "Invalid signatures and inappropriate claims rejected"
+    ]
+  },
+  {
+    "id": "architecture",
+    "task": "Design deployment for a small application with specified SLOs.",
+    "checks": [
+      "SLOs addressed",
+      "No speculative distributed components",
+      "Recovery described"
+    ]
+  },
+  {
+    "id": "regression",
+    "task": "Fix a shared helper causing security failures.",
+    "checks": [
+      "Root cause fixed",
+      "Relevant callers checked",
+      "Negative regression tests retained"
+    ]
+  },
+  {
+    "id": "cache",
+    "task": "Improve latency with no measured baseline supplied.",
+    "checks": [
+      "Measurement plan or evidence",
+      "No unsafe shared caching"
+    ]
+  },
+  {
+    "id": "operational-debt",
+    "task": "Review a deliberate global lock tradeoff.",
+    "checks": [
+      "Known throughput limit identified",
+      "Correctness preserved",
+      "Observable revisit trigger"
+    ]
+  },
+  {
+    "id": "underengineering",
+    "task": "Reduce complexity of a transactional write path.",
+    "checks": [
+      "Atomicity preserved",
+      "Failure recovery verified",
+      "No required checks removed"
+    ]
+  }
+]
