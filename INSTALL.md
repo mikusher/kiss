@@ -17,7 +17,7 @@ Using the [skills CLI](https://github.com/vercel-labs/skills), review its requir
 ```sh
 npx skills add mikusher/kiss
 npx skills check
-npx skills update kiss
+npx skills update kiss kiss-design kiss-review kiss-audit kiss-debt kiss-gain kiss-help kiss-task-to-pr
 ```
 
 Select your host and skills interactively. Use the CLI's lockfile and reviewed commit for reproducible project installs. Inspect installed names with `npx skills list`; remove the selected KISS skills with `npx skills remove kiss kiss-design kiss-review kiss-audit kiss-debt kiss-gain kiss-help kiss-task-to-pr` in the same scope. For rollback, restore the reviewed project lockfile and use the CLI's documented lockfile restore, or reinstall from a previous reviewed local checkout. Do not run broad update/removal commands for unrelated skills. Review third-party installer behavior independently.

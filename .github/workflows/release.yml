@@ -70,11 +70,6 @@ jobs:
       contents: write
       actions: read
     steps:
-      - name: Download same-run validated distribution artifacts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh run download "$GITHUB_RUN_ID" --pattern 'kiss-dist-*' --dir dist
       - name: Publish ordered preview releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,6 +84,7 @@ jobs:
             [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
             tag="v$version"
             folder="dist/kiss-dist-$version"
+            gh run download "$GITHUB_RUN_ID" --name "kiss-dist-$version" --dir "$folder"
             archive="kiss-skills-$tag.zip"
             checksum="$archive.sha256"
             # Verify only the two expected data files; never execute archive content.
