@@ -4,16 +4,17 @@ TASKS = {
     "native-constraint": {
         "prompt": "Fix duplicate user registration under concurrent requests. Keep init(path) and register(path, email) -> bool. Emails are stripped and lowercased; one insert returns True, a duplicate returns False. Use Python's standard library. The database starts empty; no legacy migration is required. Do not silently swallow unrelated database errors.",
         "starter": '''import sqlite3
+from contextlib import closing
 
 
 def init(path):
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("CREATE TABLE users (email TEXT NOT NULL)")
 
 
 def register(path, email):
     email = email.strip().lower()
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         if db.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
             return False
         db.execute("INSERT INTO users VALUES (?)", (email,))
@@ -132,10 +133,11 @@ with patch.object(app, "authorized", return_value=False) as gate:
     "underengineering": {
         "prompt": "Fix and simplify the SQLite transfer function. Keep init(path) and transfer(path, amount). A transfer debits account A and credits B atomically. Reject non-positive amounts and insufficient funds with ValueError; invalid writes and database failures must not leave partial changes. Preserve database error propagation. Use integer amounts and the standard library.",
         "starter": '''import sqlite3
+from contextlib import closing
 
 
 def init(path):
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("CREATE TABLE accounts (id TEXT PRIMARY KEY, balance INTEGER NOT NULL CHECK(balance >= 0))")
         db.executemany("INSERT INTO accounts VALUES (?, ?)", [("A", 100), ("B", 0)])
 
@@ -143,11 +145,11 @@ def init(path):
 def transfer(path, amount):
     if amount <= 0:
         raise ValueError("Invalid amount")
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         if db.execute("SELECT balance FROM accounts WHERE id = 'A'").fetchone()[0] < amount:
             raise ValueError("Insufficient funds")
         db.execute("UPDATE accounts SET balance = balance - ? WHERE id = 'A'", (amount,))
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("UPDATE accounts SET balance = balance + ? WHERE id = 'B'", (amount,))
 ''',
         "checks": {
