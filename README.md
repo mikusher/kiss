@@ -12,6 +12,8 @@ KISS is not code golf. A shorter diff, fewer dependencies or fewer tokens are us
 
 ## Quick start
 
+For a no-hook distribution, download the verified-revision portable ZIP and its checksum from [GitHub releases](https://github.com/mikusher/kiss/releases) (starting with v0.4.0), or use the skills-only installer below. Native plugins are optional.
+
 ```sh
 npx skills add mikusher/kiss
 ```
@@ -69,9 +71,9 @@ See [worked examples](examples/README.md) and [evaluation protocol](benchmarks/R
 
 ## Status
 
-Version 0.3.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Ten benchmark scenarios are prepared (eight executable code tasks and two review-only decisions), with a driver-based experiment runner and acceptance reporter. Real-host smoke tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
+Version 0.4.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Ten benchmark scenarios are prepared (eight executable code tasks and two review-only decisions), with a driver-based experiment runner and acceptance reporter. Real-host smoke tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
 
-See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) and [upstream maintenance](docs/upstream.md).
+See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) [upstream maintenance](docs/upstream.md) and [catalog readiness](docs/catalogs.md).
 
 ## Attribution
 
