@@ -69,7 +69,7 @@ See [worked examples](examples/README.md) and [evaluation protocol](benchmarks/R
 
 ## Status
 
-Version 0.2.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Real-host smoke tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
+Version 0.3.0 is a release candidate. Eight portable skills and versioned distribution manifests are prepared. Ten benchmark scenarios are prepared (eight executable code tasks and two review-only decisions), with a driver-based experiment runner and acceptance reporter. Real-host smoke tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
 
 See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) and [upstream maintenance](docs/upstream.md).
 

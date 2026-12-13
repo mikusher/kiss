@@ -32,3 +32,16 @@ class BenchmarkReportTests(unittest.TestCase):
         del row["checks"]["secure"]
         with self.assertRaises(ValueError):
             report.summarize([row], SCENARIOS)
+
+    def test_complete_plan_required_when_supplied(self):
+        rows = [run("kiss"), run("baseline"), run("ponytail")]
+        plan = [{k: row[k] for k in ("task_id", "configuration", "run")} for row in rows]
+        self.assertEqual(report.summarize(rows, SCENARIOS, plan)["totals"]["kiss"]["runs"], 1)
+        with self.assertRaises(ValueError):
+            report.summarize(rows, SCENARIOS, plan + [{**plan[0], "run": 2}])
+
+    def test_equal_counts_with_different_run_ids_rejected(self):
+        rows = [run("kiss"), run("baseline"), run("ponytail")]
+        rows[0]["run"] = 2
+        with self.assertRaises(ValueError):
+            report.summarize(rows, SCENARIOS)

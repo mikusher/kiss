@@ -1,49 +1,46 @@
-# Evaluation protocol
+# KISS evaluation protocol
 
-No KISS benchmark results have been produced. This protocol defines how to evaluate, not a claim of effectiveness.
+No comparative KISS agent results have been produced. Compare baseline (no skill), pinned Ponytail and pinned KISS, using the same model version, host, tools, settings, task prompts, resource limits and acceptance criteria. Randomize run order, repeat, reset state and retain all failures.
 
-Compare three configurations: no skill, pinned Ponytail, and pinned KISS. Use the same model version, agent host, tools, resource limits, starting repository snapshots, task prompts and acceptance tests. Record all revisions and settings. Randomize run order, repeat runs, reset state and retain failed runs. Avoid exposing hidden tests to the agent.
+All ten catalog scenarios have prepared workspaces: eight code tasks with executable checks and two decision-document tasks with manual rubrics. Some code tasks also require human review. See [scenarios.json](scenarios.json), [fixtures.py](fixtures.py) and [additional_fixtures.py](additional_fixtures.py). Do not use line count as proof of maintainability, nor report reference repairs as agent results.
 
-The synthetic scenario catalog in [scenarios.json](scenarios.json) contains ten scenarios. Three have executable fixtures in [fixtures.py](fixtures.py); the remaining seven are design/evaluation candidates, not executable benchmarks.
+## Run the experiment
 
-Evaluate functional and security acceptance gates first. Report failures separately; never count a broken solution as a successful simplification. Measure relevant complexity dimensions, changed lines, dependencies, architecture changes, test quality and operational burden. Record token usage, wall time and actual costs only where the host exposes them. Do not treat these proxies as equivalent to maintainability.
-
-Use a documented human rubric or independent checks for clarity and design tradeoffs; blind reviewers to configuration where feasible. Report per-task outcomes, run counts, uncertainty and limitations. Do not cherry-pick or reuse upstream numbers.
-
-Future work: extend executable coverage, automate supported agent invocations in isolated environments, and collect reproducible results before publishing comparative claims.
-
-## Reporting observed runs
-
-After executing real tasks with independent acceptance checks, record each run as one JSON object per line with task_id, configuration (baseline, ponytail or kiss), run (unique within task/configuration), and checks (a mapping of exact scenario check labels to booleans). Keep experiment provenance and raw evidence alongside the input. Run:
+From the repository root:
 
 ```sh
-python benchmarks/report.py observed-runs.jsonl
-```
-
-The reporter rejects missing checks, duplicates and unequal run counts across configurations for each included task. It reports pass counts, not invented scores or savings. It does not prove that the environments were matched or that acceptance checks were independently executed. The current harness covers three tasks; it does not invoke agents automatically.
-
-## Run the initial executable suite
-
-The standard-library harness in [run.py](run.py) covers registration uniqueness, tenant authorization and transactional writes. It produces acceptance outcomes compatible with report.py. Run its fixture self-tests from the repository root:
-
-```sh
-python -m unittest discover -s tests -p test_fixtures.py -v
+python -m unittest discover -s tests -v
 python benchmarks/run.py plan --repetitions 3 --seed 42 > plan.jsonl
 ```
 
-For each planned row, prepare a **new** candidate directory outside the benchmark checkout:
+This plans 90 runs (10 tasks x 3 configurations x 3 repetitions). The [experiment runner](experiment.py) automates invocation of a trusted external driver:
 
 ```sh
-python benchmarks/run.py prepare native-constraint /tmp/kiss-candidate-001
+python benchmarks/experiment.py plan.jsonl profiles.json experiment-output --trusted-driver-and-external-isolation
 ```
 
-Give the selected agent only the candidate directory and TASK.md. Use a fresh session with the planned configuration and record model, host, skill revisions, tools, budget and elapsed time. Do not expose the evaluator or reference repairs to the agent. The fixtures are public; this is not a hidden holdout against a motivated agent.
+Supply profiles.json with exactly baseline, ponytail, kiss objects. Each has identical argv (array of strings naming a trusted executable/driver), host, host_version, model, driver_revision, settings_id; skill_revision is null for baseline and a full reviewed Git SHA for the other two. Do not put credentials in the file. The driver receives --workspace, --configuration and --skill-revision, creates a fresh session in an externally isolated environment and exposes only the intended skill and task. It returns zero on completed invocation, nonzero on failure. Use a reviewed driver and a disposable account/profile; the runner does not implement a provider CLI or independently verify its behavior. Do not enable permission bypass flags. Driver stdout/stderr are discarded by the harness; keep sanitized host logs/usage in an independent evidence store. Each run gets a fresh candidate directory, execution status, elapsed time and declared provenance. A process timeout is not a process-tree/resource sandbox.
 
-After the agent finishes, copy the candidate into a disposable isolated evaluation environment with no secrets, restricted network and bounded resources. The harness executes candidate Python code with the evaluator's operating-system permissions. Python isolated mode and subprocess timeouts are **not a security sandbox**; they do not prevent arbitrary file access, subprocess creation, network access or deliberate test tampering. The acknowledgement flag does not create isolation.
+For manual invocation, use python benchmarks/run.py prepare TASK_ID NEW_DIRECTORY. The public fixtures are not a hidden holdout against a motivated agent. Do not give the agent access to the evaluator, reference repairs or review records.
+
+## Evaluate
+
+Copy candidate artifacts into an externally isolated disposable evaluation environment with no secrets, restricted network and bounded resources. The evaluator executes candidate Python with its operating-system permissions. Isolated Python mode and timeouts are not a security sandbox, and candidate code can deliberately spoof in-process tests. The acknowledgement flag does not create isolation.
 
 ```sh
-python benchmarks/run.py evaluate native-constraint /tmp/kiss-candidate-001 --configuration kiss --run 1 --trusted-disposable-environment >> observed-runs.jsonl
-python benchmarks/report.py observed-runs.jsonl
+python benchmarks/run.py evaluate native-constraint experiment-output/native-constraint--kiss--1/candidate --configuration kiss --run 1 --trusted-disposable-environment
 ```
 
-The reporter requires equal run counts for all three configurations per included task. Retain all failures, including failed agent runs; if no candidate can be evaluated, record all task checks as false and separately preserve the execution failure and provenance. Do not report the fixture self-tests as agent benchmark results. The current runner prepares and evaluates workspaces; agent invocation, environmental isolation and independent human review are explicit external steps.
+Tasks with manual criteria require --review PATH, a JSON object with each exact criterion label from the fixture's review mapping and a value such as {"passed": false, "evidence": "Specific inspected evidence or missing requirement"}. Record reviewer identity separately, blind the reviewer to configuration when feasible, and keep reviews outside the candidate directory. The evaluator validates shape and retains the evidence, not the truth of a human judgment. Architecture and operational-debt are review-only. A missing deliverable or failed invocation must remain a failed run: record all catalog checks as false and retain the execution status and reason. Do not silently drop runs.
+
+## Report
+
+Collect one JSON object per line in observed-runs.jsonl with task_id, configuration, run, checks and any diagnostics/review evidence. Use the complete plan when reporting:
+
+```sh
+python benchmarks/report.py observed-runs.jsonl plan.jsonl
+```
+
+The reporter rejects duplicates, missing/unknown check labels, mismatched run identities and omitted/extra planned runs. Omitting the plan is supported for exploratory partial reporting only. Functional/security gates precede any efficiency comparison. Keep per-task outcomes, raw evidence and provenance. Record actual tokens/cost only if the host exposes them, and distinguish failed runs from successful-run efficiency. No invented measurements or upstream benchmark numbers.
+
+Real agent invocations, external isolation, human design judgments and comparative results are deferred to final validation.

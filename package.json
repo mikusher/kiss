@@ -1,6 +1,6 @@
 {
   "name": "@mikusher/kiss",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.",
   "license": "MIT",

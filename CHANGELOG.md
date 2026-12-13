@@ -2,7 +2,13 @@
 
 All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 
-## [0.2.0] - Unreleased
+## [0.3.0] - Unreleased
+
+- Prepare all ten benchmark scenarios: eight code tasks with executable acceptance and two review-only engineering decisions.
+- Require explicit evidence for human review criteria; add balanced driver orchestration with pinned skill revisions and retained execution failures.
+- Validate observed run identities against the experiment plan; no comparative agent results yet.
+
+## [0.2.0] - Preview
 
 - Add optional Claude Code and Codex session-mode hooks with exact prompt activation, session isolation and cleanup.
 - Add contract tests and a monochrome project wordmark.
