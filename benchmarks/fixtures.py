@@ -205,3 +205,8 @@ with TemporaryDirectory() as tmp:
         },
     },
 }
+
+
+from additional_fixtures import TASKS as ADDITIONAL_TASKS
+
+TASKS.update(ADDITIONAL_TASKS)

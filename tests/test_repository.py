@@ -34,7 +34,15 @@ class RepositoryTests(unittest.TestCase):
 
     def test_scenario_catalog(self):
         scenarios = json.loads((ROOT / "benchmarks/scenarios.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(scenarios), 10)
+        import sys
+        sys.path.insert(0, str(ROOT / "benchmarks"))
+        from fixtures import TASKS
+        self.assertEqual(len(scenarios), 10)
+        self.assertEqual(set(TASKS), {s["id"] for s in scenarios})
+        for scenario in scenarios:
+            task = TASKS[scenario["id"]]
+            self.assertFalse(set(task["checks"]) & set(task.get("review", {})))
+            self.assertEqual(set(scenario["checks"]), set(task["checks"]) | set(task.get("review", {})))
         self.assertEqual(len({s["id"] for s in scenarios}), len(scenarios))
         for scenario in scenarios:
             self.assertTrue(scenario["task"])
