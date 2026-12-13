@@ -4,7 +4,7 @@ The canonical source is skills/<name>/SKILL.md. Adapters should be thin and refe
 
 | Host | Distribution surface | Status |
 | --- | --- | --- |
-| Hermes | GitHub skills tap; plugin.yaml + __init__.py | Documented install path; session-mode contract tests; real-host test pending |
+| Hermes | GitHub skills tap; plugin.yaml + __init__.py | Real CLI Doctor passed; maintainer-reported v0.4.0 runtime GO with gateway opt-in; full evidence review pending |
 | Claude Code | .claude-plugin/ marketplace and plugin | Session hook candidate; real-host test pending |
 | Codex / ChatGPT desktop | plugin.json, .codex-plugin/, .agents/plugins/ | Local session hook candidate; real-host test pending |
 | Gemini CLI | gemini-extension.json | Manifest prepared; real-host test pending |
@@ -32,7 +32,7 @@ For each real host run, record the following in a PR or issue using the host int
 | Rollback | Previous reviewed revision can be restored; local customizations handled explicitly |
 | Remove | KISS skills disappear without changing unrelated skills or settings |
 
-Documentation review is not an executed smoke test. Hermes documents Git plugin pinning by full commit SHA and explicit update/disable/remove commands; Codex documents marketplace-relative plugin paths and compatibility manifests. See the [installation guide](../INSTALL.md) for links and commands. No host is promoted to verified until an actual record exists.
+Documentation review is not an executed smoke test. Hermes documents Git plugin pinning by full commit SHA and explicit update/disable/remove commands; Codex documents marketplace-relative plugin paths and compatibility manifests. See the [installation guide](../INSTALL.md) for links and commands. No host is promoted to fully verified until its complete evidence record is reviewed. See [final validation](final-validation.md).
 
 ## Distribution boundary
 

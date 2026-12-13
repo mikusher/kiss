@@ -61,7 +61,13 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn("Ask Hermes", command("staged"))
         self.assertEqual(self.ctx.messages, [])
         self.ctx.accept = False
-        self.assertIn("Dispatch refused", command("staged", session_key="session:b"))
+        refused = command("staged", session_key="session:b")
+        self.assertIn("Dispatch refused", refused)
+        self.assertIn("plugins.entries.kiss.allow_gateway_injection", refused)
+        self.assertIn("Keep it disabled unless you need automatic dispatch", refused)
+        self.assertIn("Ask Hermes in this session", refused)
+        self.assertIn("kiss:kiss-review", refused)
+        self.assertIn("staged", refused)
         self.assertEqual(len(self.ctx.messages), 1)
         self.ctx.fail = True
         self.assertIn("could not confirm", command("staged", session_key="session:b"))

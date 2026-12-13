@@ -46,7 +46,7 @@ Claude Code, Codex, Hermes and other agents have installation options in [INSTAL
 | Claude Code plugin | `kiss mode strict` | `/kiss:kiss-review` |
 | Codex plugin | `kiss mode strict` | Select `$kiss-review` |
 
-Use [session modes](docs/session-modes.md) for all commands and host-specific boundaries. Native agent tests are deferred to final validation.
+Use [session modes](docs/session-modes.md) for all commands and host-specific boundaries. See the [Hermes opt-in setting](INSTALL.md#optional-automatic-skill-dispatch-gateway) for automatic gateway dispatch.
 
 ## The decision ladder
 
@@ -71,7 +71,7 @@ See [worked examples](examples/README.md) and [evaluation protocol](benchmarks/R
 
 ## Status
 
-Version 0.4.0 is a published preview. Eight portable skills and versioned distribution manifests are prepared. Ten benchmark scenarios are prepared (eight executable code tasks and two review-only decisions), with a driver-based experiment runner and acceptance reporter. Final validation is tracked in [the release gate](docs/final-validation.md). Real-host behavioral tests and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
+Version 0.4.1 is a preview candidate; v0.4.0 is published. Eight portable skills and versioned distribution manifests are prepared. Ten benchmark scenarios are prepared (eight executable code tasks and two review-only decisions), with a driver-based experiment runner and acceptance reporter. Final validation is tracked in [the release gate](docs/final-validation.md). Hermes v0.4.0 has a maintainer-reported runtime GO; complete evidence review, other live hosts and comparative benchmark results are pending. Optional runtime candidates cover Hermes, Claude Code and Codex; other hosts use portable skills or manifests. Preview releases are driven by an explicit reviewed release plan and gated by the test matrix.
 
 See [roadmap](ROADMAP.md), [changelog](CHANGELOG.md), [contributing](CONTRIBUTING.md), [security](SECURITY.md), [release process](docs/releases.md) [upstream maintenance](docs/upstream.md) and [catalog readiness](docs/catalogs.md).
 

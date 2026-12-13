@@ -28,6 +28,8 @@ The scope is fixed at eight skills. Native agent smoke tests and real comparativ
 
 ## 1.0 — Final validation and stable release
 
-- [ ] Pass the [native host validation workflow](https://github.com/mikusher/kiss/actions/workflows/host-validation.yml) and execute the authenticated host smoke tests in [final validation](docs/final-validation.md).
+- [x] Pass the [native host validation workflow](https://github.com/mikusher/kiss/actions/runs/49094279866).
+- [x] Receive maintainer-reported Hermes v0.4.0 runtime GO.
+- [ ] Review complete Hermes evidence and run the narrow patch regression; complete Claude Code and Codex authenticated smoke tests in [final validation](docs/final-validation.md).
 - [ ] Run comparative agent benchmarks and report actual evidence.
 - [ ] Fix confirmed defects, record supported versions, publish stable only after review.
