@@ -1,0 +1,52 @@
+name: Publish KISS preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact VERSION value (without v)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiss-preview-release
+  cancel-in-progress: false
+
+jobs:
+  verify-version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Require exact reviewed version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: python3 -c "import os,pathlib,re; v=pathlib.Path('VERSION').read_text().strip(); assert re.fullmatch(r'0\.[0-9]+\.[0-9]+',v) and v == os.environ['REQUESTED_VERSION']"
+  tests:
+    needs: verify-version
+    uses: ./.github/workflows/test.yml
+  publish:
+    needs: [verify-version, tests]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish new immutable preview tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^0\.[0-9]+\.[0-9]+$ ]]
+          tag="v$VERSION"
+          # Creating the ref explicitly fails if the tag already exists.
+          gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" --silent
+          gh release create "$tag" --verify-tag --prerelease --title "KISS $tag" --notes "Preview: portable KISS skills, candidate agent adapters and executable acceptance fixtures. Native host smoke tests and comparative agent benchmarks are not certified. See CHANGELOG.md and INSTALL.md at this tag."

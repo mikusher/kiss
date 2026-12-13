@@ -58,7 +58,9 @@ class RepositoryTests(unittest.TestCase):
         manifest = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
         self.assertIn(f"version: {version}\n", manifest)
         self.assertEqual(set(re.findall(r"(?m)^  - (kiss[\w-]*)$", manifest)), SKILLS)
-        self.assertNotIn("provides_hooks", manifest)
+        hooks = manifest.split("provides_hooks:\n", 1)[1].split("provides_commands:", 1)[0]
+        self.assertEqual(set(re.findall(r"(?m)^  - (\w+)$", hooks)), {"pre_llm_call", "on_session_finalize"})
+        self.assertIn("provides_commands:\n  - kiss\n", manifest)
         self.assertNotIn("provides_tools", manifest)
         for path in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json",
                      ".github/plugin/marketplace.json"):
@@ -81,6 +83,12 @@ class RepositoryTests(unittest.TestCase):
                 if name in registered:
                     raise AssertionError("duplicate skill")
                 registered[name] = path
+
+            def register_hook(self, name, callback):
+                pass
+
+            def register_command(self, name, handler, **kwargs):
+                pass
 
         module.register(Context())
         self.assertEqual(set(registered), SKILLS)

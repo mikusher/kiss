@@ -4,7 +4,7 @@ The canonical source is skills/<name>/SKILL.md. Adapters should be thin and refe
 
 | Host | Distribution surface | Status |
 | --- | --- | --- |
-| Hermes | GitHub skills tap; plugin.yaml + __init__.py | Documented install path; adapter contract test; real-host test pending |
+| Hermes | GitHub skills tap; plugin.yaml + __init__.py | Documented install path; session-mode contract tests; real-host test pending |
 | Claude Code | .claude-plugin/ marketplace and plugin | Manifest prepared; real-host test pending |
 | Codex / ChatGPT desktop | plugin.json, .codex-plugin/, .agents/plugins/ | Manifest prepared; real-host test pending |
 | Gemini CLI | gemini-extension.json | Manifest prepared; real-host test pending |
@@ -13,7 +13,7 @@ The canonical source is skills/<name>/SKILL.md. Adapters should be thin and refe
 | Pi | package.json skills package | Prepared for local/Git use; real-host test pending |
 | Cursor, OpenCode, Cline, Windsurf, OpenClaw and other Agent Skills hosts | Standard skills directories or skills CLI | Portable format; host-specific install and invocation pending |
 
-No inherited hooks, automatic mode persistence, telemetry, custom status line or gateway command rewriting are included. Install the same skills once per host to avoid duplicate discovery. Test each host in an isolated profile before recommending it as verified.
+Hermes has an optional session-local /kiss command and pre-turn/finalization hooks; no inherited hooks, disk persistence, telemetry, custom status line or gateway command rewriting are included. Other hosts retain the portable skill path. Install the same skills once per host to avoid duplicate discovery. Test each host in an isolated profile before recommending it as verified.
 
 A smoke test must record host version, KISS revision, install method, discovery, actual invocation, update/rollback, uninstall and any permissions requested. Keep a reproducible record; do not mark a host verified from manifest inspection alone.
 
@@ -26,6 +26,7 @@ For each real host run, record the following in a PR or issue using the host int
 | Install | Reviewed revision installs using documented mechanism; unexpected grants are rejected |
 | Discover | All eight skill names resolve without collision |
 | Invoke | Core and at least one specialized skill load their canonical instructions |
+| Hermes mode | Activate light/strict in different sessions, verify isolation, switch off, then verify restart and finalization reset |
 | Behavior | A synthetic task demonstrates required guarantees and no unsupported actions |
 | Update | The host reports the installed revision and moves only according to its documented policy |
 | Rollback | Previous reviewed revision can be restored; local customizations handled explicitly |

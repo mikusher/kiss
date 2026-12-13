@@ -25,11 +25,23 @@ hermes skills check
 hermes skills update kiss
 ```
 
-Install other KISS skills with the same explicit repository path. The alternative native plugin exposes bundled skills via a registration-only adapter:
+Install other KISS skills with the same explicit repository path. The alternative native plugin exposes bundled skills and optional per-session activation:
 
 ```sh
 hermes plugins install mikusher/kiss --enable
 ```
+
+After enabling the plugin and starting an active session, use:
+
+```text
+/kiss
+/kiss light
+/kiss balanced
+/kiss strict
+/kiss off
+```
+
+The mode starts off; bare /kiss enables balanced mode or reports the current active mode. It is scoped to the host session, in memory only, and resets on process restart or session finalization. The off hook sends a brief superseding instruction because Hermes may replay earlier context. It does not erase prior messages. Explicitly loaded skills remain available. On hosts that do not supply a session ID to the slash command, activation is refused rather than shared globally. If a conversation rotates its session ID, activate the mode again. Native plugin skills are explicitly loadable by name, e.g. ask Hermes to load kiss:kiss-review. Actual host smoke tests are pending; portable skills remain the no-hook alternative.
 
 Review the plugin before enabling. For an unpinned Git-installed plugin, inspect and apply updates explicitly:
 
