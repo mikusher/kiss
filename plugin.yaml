@@ -1,0 +1,13 @@
+name: kiss
+version: 0.1.0
+description: Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.
+author: mikusher
+provides_skills:
+  - kiss
+  - kiss-design
+  - kiss-review
+  - kiss-audit
+  - kiss-debt
+  - kiss-help
+  - kiss-gain
+  - kiss-task-to-pr

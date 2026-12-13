@@ -26,6 +26,10 @@ Prefer the earliest sufficient option unless another demonstrably reduces total 
 
 Consider implementation, comprehension, architecture, security, operations, maintenance and verification. Avoid moving complexity elsewhere merely to make a component appear smaller. Prefer reversible choices when uncertainty is high.
 
+## Scrutiny modes
+
+Balanced is the default. Light applies the ladder without extended comparison for low-risk tasks. Strict challenges all material complexity and demands evidence for exceptions. Select a mode only when the user requests it or the task warrants deeper analysis; modes never weaken requirements, tests or security. No automatic persistent activation is assumed.
+
 ## Invariants
 
 Preserve required behavior, authentication, authorization, tenant isolation, trust-boundary validation, confidentiality, integrity, reliability, accessibility, privacy, observability and recovery. Preserve explicit requirements and applicable risk-proportionate tests.

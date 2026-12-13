@@ -1,0 +1,20 @@
+{
+  "name": "kiss",
+  "interface": {
+    "displayName": "KISS"
+  },
+  "plugins": [
+    {
+      "name": "kiss",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

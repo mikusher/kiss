@@ -1,0 +1,20 @@
+{
+  "name": "kiss",
+  "version": "0.1.0",
+  "description": "Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.",
+  "author": {
+    "name": "mikusher",
+    "url": "https://github.com/mikusher"
+  },
+  "homepage": "https://github.com/mikusher/kiss",
+  "repository": "https://github.com/mikusher/kiss",
+  "license": "MIT",
+  "keywords": [
+    "kiss",
+    "agent-skills",
+    "software-engineering",
+    "security",
+    "simplicity"
+  ],
+  "skills": "skills/"
+}

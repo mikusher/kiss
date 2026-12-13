@@ -1,20 +1,69 @@
-# Installation
+# Install, update and uninstall
 
-KISS is distributed as plain Agent Skills directories.
+KISS is distributed as standard Agent Skills plus thin native manifests. All commands below are intended for the distribution revision containing these files. Real-host smoke tests are still pending; see [compatibility status](docs/agent-portability.md). Choose one installation method per host.
 
-1. Clone or download this repository at a reviewed commit.
-2. Select the skill directories under `skills/` that your workflow needs.
-3. Copy or register each complete directory in the location documented by your agent host. For hosts without Agent Skills support, provide the relevant SKILL.md as instructions for the task.
-4. Verify that the host discovers the intended skill and exercise it on a synthetic task before relying on it.
+## Universal skills CLI
 
-Example (local checkout only):
+Using the [skills CLI](https://github.com/vercel-labs/skills), review its requirements and trust the installer before running:
+
+```sh
+npx skills add mikusher/kiss
+npx skills check
+npx skills update
+```
+
+Select your host and skills interactively. Use the CLI's lockfile and reviewed commit for reproducible project installs. Follow its documented removal command rather than deleting unrelated files.
+
+## Hermes Agent
+
+Native skills installation, without a plugin or hooks:
+
+```sh
+hermes skills tap add mikusher/kiss
+hermes skills install mikusher/kiss/skills/kiss
+hermes skills check
+hermes skills update kiss
+```
+
+Install other KISS skills with the same explicit repository path. The alternative native plugin exposes bundled skills via a registration-only adapter:
+
+```sh
+hermes plugins install mikusher/kiss --enable
+```
+
+Review the plugin before enabling. Use the host's plugin update and uninstall commands; do not install both routes in the same profile. See [Hermes skills documentation](https://hermesagent.com/docs/user-guide/features/skills).
+
+## Claude Code
+
+```text
+/plugin marketplace add mikusher/kiss
+/plugin install kiss@kiss
+```
+
+Refresh the marketplace and update using Claude Code's plugin manager. See [marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces).
+
+## Codex / ChatGPT desktop
+
+```sh
+codex plugin marketplace add mikusher/kiss
+codex plugin marketplace upgrade kiss
+```
+
+Select KISS from the available local marketplace in the desktop plugin directory. Use a reviewed ref for pinned installs. See [plugin packaging](https://developers.openai.com/plugins/build/plugins).
+
+## Other agents
+
+Gemini CLI: the extension manifest uses KISS.md and skills/. Copilot CLI, Devin, Kimi, Qoder and Pi have initial native manifests. For other Agent Skills hosts, use the universal installer or the manual method below. Consult the current host documentation before using native adapters; no host is marked verified solely because its manifest exists.
+
+## Manual or pinned installation
 
 ```sh
 git clone https://github.com/mikusher/kiss.git
 cd kiss
+git checkout --detach <reviewed-commit-or-tag>
 python3 -m unittest discover -s tests -v
 ```
 
-For reproducible use, check out a specific reviewed commit rather than trusting a moving branch. Host discovery, activation and installation locations vary. No automatic installation, persistent mode, lifecycle hooks, remote execution or third-party service is supplied by this project.
+Replace the placeholder with a real reviewed revision. Copy the desired complete skill directories into the host's documented location. For hosts without skills, use KISS.md as project instructions, preserving any existing instructions. Update by reviewing the new revision first and replacing only the KISS files. Remove only installed KISS files to uninstall.
 
-Uninstall by removing the directories you installed according to your host's documentation. No KISS-generated runtime state needs cleanup.
+No KISS-owned background process, telemetry, credentials or automatic self-update is required.

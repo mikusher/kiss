@@ -1,11 +1,12 @@
 """Structural validation only; does not evaluate agent behavior."""
+import importlib.util
 import json
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {"kiss", "kiss-design", "kiss-review", "kiss-audit", "kiss-debt"}
+SKILLS = {"kiss", "kiss-design", "kiss-review", "kiss-audit", "kiss-debt", "kiss-help", "kiss-gain", "kiss-task-to-pr"}
 
 
 class RepositoryTests(unittest.TestCase):
@@ -14,7 +15,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(dirs, SKILLS)
         for name in sorted(SKILLS):
             with self.subTest(skill=name):
-                content = (ROOT / "skills" / name / "SKILL.md").read_text()
+                content = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
                 self.assertTrue(content.startswith("---\n"))
                 _, metadata, body = content.split("---", 2)
                 self.assertIn(f"name: {name}\n", metadata)
@@ -25,14 +26,14 @@ class RepositoryTests(unittest.TestCase):
         for path in ROOT.rglob("*.md"):
             if ".git" in path.parts:
                 continue
-            for target in re.findall(r"\]\(([^)]+)\)", path.read_text()):
+            for target in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
                 if "://" in target or target.startswith("#"):
                     continue
                 with self.subTest(path=path, target=target):
                     self.assertTrue((path.parent / target.split("#")[0]).exists())
 
     def test_scenario_catalog(self):
-        scenarios = json.loads((ROOT / "benchmarks/scenarios.json").read_text())
+        scenarios = json.loads((ROOT / "benchmarks/scenarios.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(scenarios), 10)
         self.assertEqual(len({s["id"] for s in scenarios}), len(scenarios))
         for scenario in scenarios:
@@ -40,15 +41,57 @@ class RepositoryTests(unittest.TestCase):
             self.assertTrue(scenario["checks"])
 
     def test_no_inherited_runtime_or_publishing(self):
-        for name in ("hooks", "package.json", "pi-extension",
-                     ".github/workflows/publish.yml", ".claude-plugin",
-                     ".codex-plugin"):
+        for name in ("hooks", "pi-extension", ".github/workflows/publish.yml"):
             self.assertFalse((ROOT / name).exists(), name)
+
+    def test_versions_and_manifests(self):
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        for path in ("plugin.json", ".claude-plugin/plugin.json",
+                     ".codex-plugin/plugin.json", "gemini-extension.json",
+                     ".devin-plugin/plugin.json", ".github/plugin/plugin.json",
+                     ".qoder-plugin/plugin.json", "package.json"):
+            with self.subTest(path=path):
+                data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+                self.assertEqual(data["version"], version)
+                self.assertNotIn("hooks", data)
+        manifest = (ROOT / "plugin.yaml").read_text(encoding="utf-8")
+        self.assertIn(f"version: {version}\n", manifest)
+        self.assertEqual(set(re.findall(r"(?m)^  - (kiss[\w-]*)$", manifest)), SKILLS)
+        self.assertNotIn("provides_hooks", manifest)
+        self.assertNotIn("provides_tools", manifest)
+        for path in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json",
+                     ".github/plugin/marketplace.json"):
+            with self.subTest(path=path):
+                data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+                self.assertEqual(data["plugins"][0]["name"], "kiss")
+        self.assertEqual(json.loads((ROOT / "gemini-extension.json").read_text(encoding="utf-8"))["contextFileName"], "KISS.md")
+        self.assertEqual(json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["pi"]["skills"], ["./skills"])
+        self.assertTrue(json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["private"])
+        self.assertEqual(json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))["plugins"][0]["version"], version)
+
+    def test_hermes_adapter_registration(self):
+        spec = importlib.util.spec_from_file_location("kiss_hermes", ROOT / "__init__.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        registered = {}
+
+        class Context:
+            def register_skill(self, name, path):
+                if name in registered:
+                    raise AssertionError("duplicate skill")
+                registered[name] = path
+
+        module.register(Context())
+        self.assertEqual(set(registered), SKILLS)
+        for name, path in registered.items():
+            self.assertEqual(path, ROOT / "skills" / name / "SKILL.md")
+            self.assertTrue(path.is_file())
 
     def test_upstream_attribution(self):
         self.assertIn("Copyright (c) 2026 DietrichGebert",
-                      (ROOT / "LICENSE").read_text())
-        self.assertIn("DietrichGebert/ponytail", (ROOT / "README.md").read_text())
+                      (ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("DietrichGebert/ponytail", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

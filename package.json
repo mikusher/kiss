@@ -1,0 +1,26 @@
+{
+  "name": "@mikusher/kiss",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mikusher/kiss.git"
+  },
+  "files": [
+    "skills/",
+    "KISS.md",
+    "LICENSE",
+    "README.md",
+    "VERSION"
+  ],
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "test": "python3 -m unittest discover -s tests -v"
+  }
+}
