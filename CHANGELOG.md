@@ -7,6 +7,8 @@ All notable KISS changes are recorded here. Versions follow Semantic Versioning.
 - Explain the optional Hermes gateway injection permission in installation and runtime guidance; include actionable refusal feedback without changing authorization or routing.
 - Clarify official CLI lifecycle versus manual discovery.
 - Record maintainer-reported v0.4.0 live Hermes GO with full evidence review pending.
+- Clarify skill discovery and task-local manual loading; distinguish both from native session activation.
+- Make balanced review use the existing workflow for correctness and complexity checks, without introducing roles or infrastructure solely for KISS.
 
 ## [0.4.0] - Preview
 

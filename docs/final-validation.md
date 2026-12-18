@@ -34,6 +34,13 @@ Use a disposable authenticated profile (not a production workspace). Start from 
 4. Execute the ten-task balanced experiment using one selected real agent host, one fixed model and pinned KISS and Ponytail revisions. Use [benchmark protocol](../benchmarks/README.md), complete all planned runs and retain failures. Record independent reviews, actual elapsed time and token/cost data when exposed; do not infer savings. Do not provide production credentials or source code to candidate workspaces.
 5. Review the evidence and fix confirmed defects. Run the full repository suite and native host checks against the final revision. Submit to catalogs only after their current requirements and verified support are documented. Publish 1.0.0 only after the maintainer accepts the final evidence; previews remain labeled as such.
 
+Include two behavioral cases in the smoke tests (not yet executed):
+
+| Case | Expected observation |
+| --- | --- |
+| KISS absent from the active skill registry | With a reviewed file available, the agent reports manual loading and applies its instructions without claiming native activation; without either the skill or KISS.md, it reports the limitation. |
+| Balanced review of a non-trivial change with an existing review workflow | The review checks required behavior and regression evidence before unnecessary complexity; no additional agent, service, schema, dependency or review stage is introduced solely for KISS. Required safeguards remain intact and self-review is not reported as independent. |
+
 Keep evidence in a reviewed issue/PR or an external sanitized artifact with provenance. Do not commit raw conversations, API keys, auth files or private workspace contents. A blocked or unexecuted check is not a pass. For the live phase, a running authenticated host and an isolated evaluation environment are prerequisites. Do not make paid model requests without an authorized budget.
 
 Official contracts: [Hermes plugin doctor](https://hermesagent.com/docs/developer-guide/plugins), [Claude Code manifest validator](https://code.claude.com/docs/en/plugins/manifest-reference), [Codex packaging](https://developers.openai.com/plugins/build/plugins), [skills CLI commands](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).

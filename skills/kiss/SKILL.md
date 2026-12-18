@@ -28,7 +28,9 @@ Consider implementation, comprehension, architecture, security, operations, main
 
 ## Scrutiny modes
 
-Balanced is the default. Light applies the ladder without extended comparison for low-risk tasks. Strict challenges all material complexity and demands evidence for exceptions. Select a mode only when the user requests it or the task warrants deeper analysis; modes never weaken requirements, tests or security. No automatic persistent activation is assumed.
+Balanced is the default. For non-trivial work, use two passes: establish requirements and invariants and choose a sufficient solution; then review the result for correctness, regression evidence and unnecessary complexity. Reuse existing roles and review stages; do not introduce agents, services, schemas, dependencies or tools solely to apply KISS. A second pass by the same agent is self-review, not independent validation.
+
+Light applies the ladder without extended comparison for low-risk tasks. Strict challenges all material complexity and demands evidence for exceptions. Select a mode only when the user requests it or the task warrants deeper analysis; modes never weaken requirements, tests or security. No automatic persistent activation is assumed.
 
 ## Invariants
 

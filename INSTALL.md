@@ -117,3 +117,12 @@ python3 -m unittest discover -s tests -v
 Replace the placeholder with a real reviewed revision. Copy the desired complete skill directories into the host's documented location. For hosts without skills, use KISS.md as project instructions, preserving any existing instructions. Update by reviewing the new revision first and replacing only the KISS files. Remove only installed KISS files to uninstall.
 
 No KISS-owned background process, telemetry, credentials or automatic self-update is required. Native hosts may have their own automatic updates or telemetry. See [catalog readiness](docs/catalogs.md) for publication status.
+
+## Troubleshooting: skill not found
+
+1. Inspect the active host/profile's documented skill roots or registry and installation scope. The canonical core file is `skills/kiss/SKILL.md` in the KISS distribution; a host must discover the complete `kiss/SKILL.md` skill directory through its supported mechanism. A repository checkout or global installation alone does not establish discovery in the current session.
+2. Check for duplicate names, disabled plugins and project/global scope mismatches. Reload the host as documented, then select the exact skill (not a guessed slash command). A custom skill router may require explicit registration of a reviewed, pinned copy.
+3. If native discovery is unavailable but the reviewed file is accessible, ask the agent to read the exact `SKILL.md` and apply it in the current task. For example: “Read the core KISS skill at this reviewed local path and apply balanced mode to this task. Reuse the existing workflow.” This is manual loading, not installation or persistent session activation.
+4. If only `KISS.md` is available, explicitly apply its compact project guidance. If neither file is accessible, report that KISS could not be loaded and follow the user's ordinary engineering constraints. Do not invent skill contents or grant additional permissions just to resolve discovery.
+
+See [portable installation](docs/portable-install.md) for the hook-free route and [session modes](docs/session-modes.md) for native activation.

@@ -41,6 +41,10 @@ class SessionHookTests(unittest.TestCase):
         self.assertIn("Invariants", self.context("UserPromptSubmit", "kiss mode strict"))
         self.assertIn("mode: strict", self.context("SessionStart", source="compact"))
         self.assertIn("mode: strict", self.context("UserPromptSubmit", "Fix bug"))
+        body = (ROOT / "skills/kiss/SKILL.md").read_text(encoding="utf-8").split("---", 2)[2].strip()
+        for host in ("claude", "codex"):
+            self.invoke("UserPromptSubmit", "kiss mode balanced", host=host)
+            self.assertEqual(self.context("UserPromptSubmit", "Review change", host=host).split("\n\n", 1)[1], body)
 
     def test_exact_command_and_invalid_mode(self):
         self.invoke("UserPromptSubmit", "kiss mode light")
