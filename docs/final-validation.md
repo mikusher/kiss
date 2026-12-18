@@ -1,6 +1,6 @@
 # Final validation — release 1.0 gate
 
-The four preview releases are published. Do not equate repository/contract tests with real model behavior. Keep the scope fixed at eight skills. The native host validation workflow runs real host CLI/package validation without API keys or inference. It uses pinned versions: skills CLI 1.10.1, Claude Code 2.1.346, Codex 0.177.4, and the amd64 Hermes 1.0.3 image digest recorded in the workflow. It runs in disposable GitHub runners with read-only repository access. All four no-inference jobs passed in [run 49094279866](https://github.com/mikusher/kiss/actions/runs/49094279866) on the final-validation PR.
+See [GitHub releases](https://github.com/mikusher/kiss/releases) for published preview revisions. Do not equate repository/contract tests with real model behavior. Keep the scope fixed at eight skills. The native host validation workflow runs real host CLI/package validation without API keys or inference. It uses pinned versions: skills CLI 1.10.1, Claude Code 2.1.346, Codex 0.177.4, and the amd64 Hermes 1.0.3 image digest recorded in the workflow. It runs in disposable GitHub runners with read-only repository access. All four no-inference jobs passed in [run 49094279866](https://github.com/mikusher/kiss/actions/runs/49094279866) on the final-validation PR.
 
 | Check | What it establishes | What it does not establish |
 | --- | --- | --- |
