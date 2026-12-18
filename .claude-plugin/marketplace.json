@@ -9,7 +9,7 @@
     {
       "name": "kiss",
       "description": "Simplicity by Design for AI coding agents. Minimize accidental complexity, preserve correctness and security, and build only what matters.",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "source": "./",
       "category": "productivity"
     }
