@@ -77,7 +77,8 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.context("a"), {"context": plugin.OFF})
         self.assertIn("balanced", self.command("", session_id="a"))
         self.assertIn("KISS mode: balanced", self.context("a")["context"])
-        self.assertIn("Invariants", self.context("a")["context"])
+        body = (ROOT / "skills/kiss/SKILL.md").read_text(encoding="utf-8").split("---", 2)[2].strip()
+        self.assertEqual(self.context("a")["context"].split("\n\n", 1)[1], body)
 
     def test_modes_isolated_and_off_supersedes(self):
         self.command("strict", session_id="a")

@@ -2,6 +2,8 @@
 
 Portable skills require no executable runtime. The Hermes, Claude Code and Codex plugin adapters offer advisory modes on top of them. They never alter tool permissions, bypass approval, block prompts, or install dependencies.
 
+Native session activation is distinct from selecting a portable skill or manually reading its instructions. If the skill is missing from the selector or registry, follow [skill discovery troubleshooting](../INSTALL.md#troubleshooting-skill-not-found); do not assume a mode command installed or loaded it.
+
 ## Hermes
 
 Use the native /kiss command and its light, balanced, strict and off arguments. Hermes modes are held in memory and scoped to the host session. The seven specialized commands (/kiss-design, /kiss-review, /kiss-audit, /kiss-debt, /kiss-gain, /kiss-help, /kiss-task-to-pr) request their matching canonical skill. They use the host's session-bound message API, never a guessed destination. If the calling route is absent or the host refuses dispatch, the command returns a prompt to submit manually. A queued receipt is not a completed task. Gateway injection is opt-in in Hermes. For automatic dispatch in a gateway session, explicitly set `plugins.entries.kiss.allow_gateway_injection: true` in the active profile and reload it; the default remains disabled. This host permission is not a plugin-specific setting. See the [configuration example](../INSTALL.md#optional-automatic-skill-dispatch-gateway). Never broaden approval or tool permissions for KISS. If dispatch is refused, manual skill selection remains available. See [installation](../INSTALL.md) and [Hermes plugin API](https://hermesagent.com/docs/user-guide/features/plugins).
